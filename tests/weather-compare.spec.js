@@ -38,6 +38,17 @@ test('change units and retain the preference without changing BenFactor', async 
   await expect(scoreRow.locator('.val-a').first()).toHaveText(score);
 });
 
+test('score BenFactor using dew point when available', async ({ page }) => {
+  await page.goto('/weather-compare#anaheim-ca/miami-fl');
+  await expect(page.locator('#cardA .city-name')).toHaveText('Anaheim, CA');
+  await expect(page.locator('#cardB .city-name')).toHaveText('Miami, FL');
+  const dewPointRow = page.locator('#statsTable tr').filter({ hasText: 'dew point part (weight 1)' });
+  await expect(dewPointRow.getByRole('cell').nth(1)).toHaveText('—');
+  await expect(dewPointRow.locator('.val-b').first()).toHaveText('87.2');
+  const scoreRow = page.locator('#statsTable tr').filter({ hasText: 'BenFactor (100 = perfect)' });
+  await expect(scoreRow.locator('.val-a').first()).toHaveText(/^\d+\.\d$/);
+});
+
 test('rank, reverse, filter and select a city for comparison', async ({ page }) => {
   await page.goto('/weather-compare#rankings');
   await expect(page.locator('#rankList .rank-row')).toHaveCount(202);
