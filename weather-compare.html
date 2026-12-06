@@ -22,7 +22,7 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            background: linear-gradient(135deg, #3a3042 0%, #2c2333 100%);
             background-attachment: fixed;
             min-height: 100vh;
             color: white;
@@ -69,10 +69,7 @@
         h1 {
             font-size: 1.75rem;
             font-weight: 600;
-            background: linear-gradient(135deg, #7cb0ff 0%, #ffa45c 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: #db9d47;
         }
 
         .subtitle {
@@ -116,7 +113,7 @@
         }
 
         .combo-input:hover, .btn:hover { background: rgba(255, 255, 255, 0.18); }
-        .combo-input:focus { border-color: rgba(255, 255, 255, 0.4); cursor: text; }
+        .combo-input:focus { border-color: #db9d47; cursor: text; }
         .combo-input::placeholder { color: rgba(255, 255, 255, 0.45); }
 
         .combo { position: relative; }
@@ -129,7 +126,7 @@
             max-height: 290px;
             overflow-y: auto;
             list-style: none;
-            background: #16213e;
+            background: #2c2333;
             border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 10px;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
@@ -272,7 +269,7 @@
         .tooltip {
             position: absolute;
             pointer-events: none;
-            background: rgba(10, 14, 30, 0.95);
+            background: rgba(58, 48, 66, 0.95);
             border: 1px solid var(--line);
             border-radius: 8px;
             padding: 0.5rem 0.65rem;
@@ -294,7 +291,7 @@
             line-height: 1.7;
         }
 
-        footer a { color: #9ec3ff; }
+        footer a { color: #db9d47; }
 
         .tabs {
             display: flex;
@@ -321,7 +318,7 @@
         }
 
         .tab:hover { color: white; }
-        .tab.active { background: rgba(255, 255, 255, 0.14); color: white; }
+        .tab.active { background: #db9d47; color: #3a3042; }
 
         .explainer {
             background: var(--card);
@@ -419,7 +416,7 @@
         .map-field.ready { opacity: 0.88; }
 
         .map-dot {
-            stroke: rgba(8, 12, 30, 0.8);
+            stroke: rgba(58, 48, 66, 0.8);
             stroke-width: 1;
             vector-effect: non-scaling-stroke;
             cursor: pointer;
