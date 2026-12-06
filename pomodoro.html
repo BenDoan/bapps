@@ -15,7 +15,7 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #3a3042 0%, #2c2333 100%);
             padding: 1rem;
         }
 
@@ -40,15 +40,15 @@
         }
 
         .status.work {
-            color: #fbbf24;
+            color: #db9d47;
         }
 
         .status.break {
-            color: #34d399;
+            color: #b2c9bb;
         }
 
         .status.long-break {
-            color: #60a5fa;
+            color: #a9cfef;
         }
 
         .display {
@@ -83,7 +83,7 @@
         }
 
         .dot.completed {
-            background: #fbbf24;
+            background: #db9d47;
         }
 
         .description-input {
@@ -136,43 +136,45 @@
         }
 
         #startBtn {
-            background-color: #10b981;
+            background-color: #db9d47;
+            color: #3a3042;
         }
 
         #startBtn:hover:not(:disabled) {
-            background-color: #059669;
+            background-color: #edb968;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            box-shadow: 0 4px 12px rgba(219, 157, 71, 0.4);
         }
 
         #pauseBtn {
-            background-color: #f59e0b;
+            background-color: #d0bfd6;
+            color: #3a3042;
         }
 
         #pauseBtn:hover:not(:disabled) {
-            background-color: #d97706;
+            background-color: #e1d2e5;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 4px 12px rgba(208, 191, 214, 0.4);
         }
 
         #resetBtn {
-            background-color: #6b7280;
+            background-color: #635567;
         }
 
         #resetBtn:hover:not(:disabled) {
-            background-color: #4b5563;
+            background-color: #4c3b50;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(107, 114, 128, 0.4);
+            box-shadow: 0 4px 12px rgba(99, 85, 103, 0.4);
         }
 
         #skipBtn {
-            background-color: #8b5cf6;
+            background-color: #624e68;
         }
 
         #skipBtn:hover:not(:disabled) {
-            background-color: #7c3aed;
+            background-color: #513e58;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+            box-shadow: 0 4px 12px rgba(98, 78, 104, 0.4);
         }
 
         button:active {
@@ -236,19 +238,19 @@
         .clear-history-btn {
             padding: 0.5rem 1rem;
             font-size: 0.875rem;
-            background-color: #ef4444;
+            background-color: #9b3a46;
             min-width: auto;
         }
 
         .clear-history-btn:hover:not(:disabled) {
-            background-color: #dc2626;
+            background-color: #7e303a;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+            box-shadow: 0 4px 12px rgba(155, 58, 70, 0.4);
         }
 
         .history-table {
             width: 100%;
-            background: white;
+            background: #f8ede0;
             border-radius: 12px;
             overflow: hidden;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -266,7 +268,7 @@
         }
 
         .history-table th {
-            background: #667eea;
+            background: #3a3042;
             color: white;
             font-weight: 600;
             font-size: 0.875rem;
@@ -275,9 +277,9 @@
         }
 
         .history-table td {
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid #a28fa2;
             font-size: 0.9rem;
-            color: #374151;
+            color: #45354c;
         }
 
         .history-table tr:last-child td {
@@ -285,30 +287,30 @@
         }
 
         .history-table tr:hover td {
-            background: #f9fafb;
+            background: #f5e3cc;
         }
 
         .delete-btn {
             padding: 0.25rem 0.5rem;
             font-size: 0.75rem;
-            background-color: #ef4444;
+            background-color: #9b3a46;
             min-width: auto;
         }
 
         .delete-btn:hover {
-            background-color: #dc2626;
+            background-color: #7e303a;
         }
 
         .no-history {
             padding: 2rem;
             text-align: center;
-            color: #9ca3af;
+            color: #635567;
             font-size: 0.9rem;
         }
 
         .notification-banner {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid rgba(239, 68, 68, 0.4);
+            background: rgba(155, 58, 70, 0.2);
+            border: 1px solid rgba(155, 58, 70, 0.4);
             color: white;
             padding: 0.75rem 1rem;
             border-radius: 8px;
@@ -327,7 +329,7 @@
             font-size: 0.75rem;
             margin-left: 0.5rem;
             min-width: auto;
-            background: #ef4444;
+            background: #9b3a46;
         }
 
         .finished {
@@ -339,7 +341,7 @@
                 color: white;
             }
             50% {
-                color: #fbbf24;
+                color: #db9d47;
             }
         }
 
@@ -537,14 +539,14 @@
                 const endAngle = startAngle - (progress * Math.PI * 2);
                 ctx.arc(centerX, centerY, radius, startAngle, endAngle, true);
                 ctx.closePath();
-                ctx.fillStyle = '#8b5cf6'; // Purple fill for remaining time
+                ctx.fillStyle = '#db9d47'; // Fill for remaining time
                 ctx.fill();
             }
 
             // Draw border
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-            ctx.strokeStyle = '#8b5cf6'; // Purple border
+            ctx.strokeStyle = '#db9d47';
             ctx.lineWidth = 2;
             ctx.stroke();
 

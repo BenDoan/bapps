@@ -18,7 +18,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #3a3042 0%, #2c2333 100%);
         }
 
         .container {
@@ -29,7 +29,7 @@
         .display {
             font-size: clamp(3rem, 15vw, 6rem);
             font-weight: 300;
-            color: white;
+            color: #db9d47;
             margin-bottom: 2rem;
             font-variant-numeric: tabular-nums;
             letter-spacing: 0.05em;
@@ -106,33 +106,35 @@
         }
 
         #startBtn {
-            background-color: #10b981;
+            background-color: #db9d47;
+            color: #3a3042;
         }
 
         #startBtn:hover:not(:disabled) {
-            background-color: #059669;
+            background-color: #edb968;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            box-shadow: 0 4px 12px rgba(219, 157, 71, 0.4);
         }
 
         #pauseBtn {
-            background-color: #f59e0b;
+            background-color: #d0bfd6;
+            color: #3a3042;
         }
 
         #pauseBtn:hover:not(:disabled) {
-            background-color: #d97706;
+            background-color: #e1d2e5;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 4px 12px rgba(208, 191, 214, 0.4);
         }
 
         #resetBtn {
-            background-color: #6b7280;
+            background-color: #635567;
         }
 
         #resetBtn:hover:not(:disabled) {
-            background-color: #4b5563;
+            background-color: #4c3b50;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(107, 114, 128, 0.4);
+            box-shadow: 0 4px 12px rgba(99, 85, 103, 0.4);
         }
 
         button:active {
@@ -185,7 +187,7 @@
                 color: white;
             }
             50% {
-                color: #ef4444;
+                color: #db9d47;
             }
         }
 
@@ -295,14 +297,14 @@
                 const endAngle = startAngle - (progress * Math.PI * 2);
                 ctx.arc(centerX, centerY, radius, startAngle, endAngle, true);
                 ctx.closePath();
-                ctx.fillStyle = '#8b5cf6'; // Purple fill for remaining time
+                ctx.fillStyle = '#db9d47'; // Fill for remaining time
                 ctx.fill();
             }
 
             // Draw border
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-            ctx.strokeStyle = '#8b5cf6'; // Purple border
+            ctx.strokeStyle = '#db9d47';
             ctx.lineWidth = 2;
             ctx.stroke();
 
