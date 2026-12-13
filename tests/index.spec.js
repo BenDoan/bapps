@@ -3,7 +3,7 @@ const path = require('node:path');
 const { test, expect } = require('./fixtures');
 
 const apps = [
-  'cron', 'epoch', 'gauntlet-tracker', 'github-html-renderer', 'pomodoro',
+  'cron', 'epoch', 'gauntlet-tracker', 'github-html-renderer', 'neighborhood-quiz', 'pomodoro',
   'stopwatch', 'svg-converter', 'timer', 'url-encode-decode',
   'weather-compare', 'word-to-phone',
 ];

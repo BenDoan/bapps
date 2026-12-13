@@ -43,6 +43,7 @@ the extensionless routes used by GitHub Pages. No production build is needed.
 | GitHub HTML renderer | Branch listing, iframe rendering, file selection, compare URLs, and clear |
 | Gauntlet tracker | Upload, chart statistics, derived fish counts, sharing, demo data, filtering, and reset |
 | City climate comparison | City selection, swap, scores, unit persistence, rankings, and filtering |
+| Neighborhood quiz | City switching, maps, six choices, hints, boundary reveals, scoring, practice, and replay |
 
 Tests use fresh browser contexts, UTC/en-US dates, and a controlled clock for
 time-sensitive behavior. GitHub API responses are fixtures; live third-party
