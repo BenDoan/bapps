@@ -188,18 +188,52 @@ test('a full round has unique targets, scored answers, practice and persistent s
   await expect(row.getByRole('cell').nth(2)).toHaveText(/[12]\/10/);
 });
 
-test('every neighborhood has an outline, an interior pin and unambiguous answer choices', async ({ page }) => {
+test('How to play lists the ranked Easy pool and its sources for each city', async ({ page }) => {
+  await page.setViewportSize({width:320, height:568});
+  await page.goto(app);
+  for (const [key, size, first] of [['sea', 24, 'Downtown'], ['chi', 29, 'The Loop'], ['oma', 21, 'Old Market']]) {
+    await page.locator(`[data-city="${key}"]`).click();
+    await page.locator('#help').click();
+    const ranking = page.locator('#details details');
+    await ranking.locator('summary').click();
+    await expect(ranking.locator('li')).toHaveCount(size);
+    await expect(ranking.locator('li').first()).toHaveText(first);
+    await expect(ranking.getByRole('link')).toHaveCount(3);
+    expect(await page.locator('#info').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('Easy and Hard cycle through the correct pools with six unambiguous choices', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('neighborhood-quiz-hard-unlocked-v1', 'true'));
   await page.goto(app);
   const issues = await page.evaluate(() => {
     const errors = [];
+    const expected = { sea: 24, chi: 29, oma: 21 };
     for (const key of Object.keys(cities)) {
       changeCity(key);
-      const pool = neighborhoods[key];
-      const targets = [...round.questions];
-      while (targets.length < pool.length) targets.push(...newRound().questions);
-      const names = new Set(targets.slice(0,pool.length).map(q => q.target.name));
-      if (names.size !== pool.length) errors.push(key + ' repeated a target before covering the city');
-      for (const target of pool) {
+      for (const level of ['easy', 'hard']) {
+        changeMode(level);
+        const pool = level === 'easy' ? easyPools[key] : neighborhoods[key];
+        const size = level === 'easy' ? expected[key] : neighborhoods[key].length;
+        if (new Set(pool).size !== size || pool.some(p => !neighborhoods[key].includes(p))) errors.push(key + level);
+        const questions = [];
+        let batch = round.questions;
+        while (questions.length < size * 2) {
+          if (new Set(batch.map(q => q.target)).size !== 10) errors.push('Repeated question');
+          for (const {target, choices} of batch) {
+            if (new Set(choices).size !== 6 || !choices.includes(target) ||
+                choices.some(p => !pool.includes(p) || target.related?.includes(p.name))) {
+              errors.push(key + level + ' invalid choices for ' + target.name);
+            }
+          }
+          questions.push(...batch);
+          batch = newRound().questions;
+        }
+        const names = new Set(questions.slice(0,size).map(q => q.target.name));
+        if (names.size !== size) errors.push(key + level + ' repeated a target before covering its pool');
+      }
+      for (const target of neighborhoods[key]) {
         const { name, hint, fact, x, y } = target;
         const outline = maps[key].districts[name];
         if (!hint || !fact || !outline || outline.length < 8) {
@@ -222,6 +256,79 @@ test('every neighborhood has an outline, an interior pin and unambiguous answer 
     return errors;
   });
   expect(issues).toEqual([]);
+});
+
+// Use the answer key to reach specific scores, then finish through the results button.
+async function finishRound(page, correct) {
+  await page.evaluate(count => {
+    for (let i = 0; i < 10; i++) {
+      answer(i < count ? current().target : null);
+      if (i < 9) next();
+    }
+  }, correct);
+  await page.getByRole('button', { name: 'See results' }).click();
+}
+
+test('Hard stays locked for previous scores, an 8/10 and a perfect practice round', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('neighborhood-quiz-stats-v1',
+    JSON.stringify({sea:{rounds:1, correct:10, best:10}})));
+  await page.goto(app);
+  const hard = page.getByRole('button', {name: 'Hard', exact: true});
+  await expect(page.locator('#easy')).toHaveAttribute('aria-pressed', 'true');
+  await expect(hard).toBeDisabled();
+  await expect(page.locator('#goal')).toHaveText('9/10 unlocks Hard');
+  await finishRound(page, 8);
+  await expect(hard).toBeDisabled();
+  await page.locator('#play').click();
+  await finishRound(page, 0);
+  await page.locator('#practice').click();
+  await finishRound(page, 10);
+  await expect(page.locator('#unlock')).toBeHidden();
+  await expect(hard).toBeDisabled();
+});
+
+test('9/10 unlocks Hard once, keeps separate rounds and works across cities and reloads', async ({ page }) => {
+  await page.setViewportSize({width:390, height:844});
+  await page.goto(app);
+  await page.locator('[data-city="chi"]').click();
+  await expect(page.locator('#poolSize')).toHaveText('29 neighborhoods');
+  await finishRound(page, 9);
+  const popup = page.getByRole('dialog', { name: /Congrats/ });
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText('9/10 in Chicago');
+  await expect(popup.locator('.burst')).toHaveCSS('animation-name', 'celebrate');
+  await popup.getByRole('button', { name: 'Play Hard' }).click();
+  await expect(page.locator('#hard')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#poolSize')).toHaveText('116 neighborhoods');
+  await page.locator('#skip').click();
+  await page.locator('#next').click();
+  const choices = await page.locator('.answer').allTextContents();
+  await page.locator('#easy').click();
+  await expect(page.locator('.summary')).toHaveText('9 / 10');
+  await page.locator('#play').click();
+  await finishRound(page, 10);
+  await expect(popup).toBeHidden();
+  await page.locator('#hard').click();
+  await expect(page.locator('#counter')).toHaveText('Question 2 of 10');
+  await expect(page.locator('.answer')).toHaveText(choices);
+  await page.locator('[data-city="oma"]').click();
+  await expect(page.locator('#poolSize')).toHaveText('83 neighborhoods');
+  await page.reload();
+  await expect(page.locator('#hard')).toBeEnabled();
+  await page.locator('#hard').click();
+  await expect(page.locator('#poolSize')).toHaveText('94 neighborhoods');
+});
+
+test('a perfect Easy round unlocks Hard with a reduced-motion option to review results', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(app);
+  await finishRound(page, 10);
+  await expect(page.locator('#unlock')).toBeVisible();
+  await expect(page.locator('.burst')).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', {name: 'Review results'}).click();
+  await expect(page.locator('.summary')).toHaveText('10 / 10');
+  await expect(page.locator('#hard')).toBeEnabled();
+  await expect(page.locator('#easy')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('city maps show labeled outlines, search, and preserve a quiz in progress', async ({ page }) => {

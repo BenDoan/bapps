@@ -17,8 +17,8 @@
             --radius: 19px;
             --gap: clamp(18px, 1.8vw, 26px);
             --card-height: clamp(106px,13.6vh,136px);
-            --answer-height: clamp(47px, 6.05vh, 62px);
-            --answer-gap: clamp(8px,1.07vh,12px);
+            --answer-height: clamp(46px, 5.6vh, 62px);
+            --answer-gap: clamp(8px,.95vh,12px);
             --padding: clamp(20px,2.25vw,34px);
         }
         * { box-sizing: border-box; }
@@ -73,6 +73,20 @@
             background: white; border: 1px solid var(--line);
             display: flex; flex-direction: column;
         }
+        .difficulty { gap: 6px; margin-bottom: 14px; }
+        .modes { display: flex; background: #edf2f1; padding: 3px; border-radius: 12px; }
+        .modes button {
+            display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 9px;
+            min-width: 84px; min-height: 35px; font-size: 14px; font-weight: 750; color: #40575d;
+        }
+        .modes .icon { width: 16px; height: 16px; stroke-width: 2.7; }
+        #lock .icon { stroke-width: 1.9; }
+        .modes button:disabled { color: #637479; }
+        .modes button:disabled > svg { display: none; }
+        .modes button[aria-pressed=true] { color: white; background: var(--teal); box-shadow: 0 2px 4px #0c514522; }
+        .modes button[aria-pressed=false]:enabled:hover { background: #dbeae5; }
+        #modeInfo { text-align: right; color: #53686d; font-size: 13px; font-weight: 550; line-height: 1.4; }
+        #poolSize { display: block; color: var(--ink); }
         .meta { font-size: 15px; font-weight: 720; font-variant-numeric: tabular-nums; }
         .meta b { color: var(--teal); font-weight: 770; }
         .score { gap: 6px; font-weight: 650; }
@@ -154,6 +168,29 @@
         #info .row { margin-bottom: 20px; }
         #info p { font-size: 15px; color: #4d6369; margin: 12px 0; }
         #info .action { margin-top: 22px; }
+        #info summary { font-weight: 700; color: var(--teal); cursor: pointer; }
+        #info ol { columns: 2; padding-left: 24px; font-size: 14px; }
+        #info li { break-inside: avoid; padding: 2px; }
+        #unlock { width: min(410px,100% - 32px); text-align: center; padding: 28px 26px 16px; }
+        #unlock .prize { width: min(100%,300px); margin: 0 auto 18px; }
+        #unlock h2 { font-size: clamp(23px,6vw,30px); }
+        #unlock p { color: #465d63; margin: 13px auto 23px; max-width: 310px; }
+        #seeScore { margin: 7px auto 0; color: var(--teal); }
+        @media (prefers-reduced-motion:no-preference) {
+            #unlock[open] { animation: pop .3s ease-out; }
+            #unlock[open] .prizePin { animation: drop .66s .12s both; }
+            #unlock[open] .burst { animation: celebrate .8s .44s both; transform-origin: center; }
+            @keyframes pop { from { transform: translateY(12px) scale(.95); opacity: 0; } }
+            @keyframes drop {
+                0% { transform: translateY(-100px); opacity: 0; }
+                53%,100% { transform: translateY(0); }
+                73% { transform: translateY(-10px); }
+            }
+            @keyframes celebrate {
+                0% { opacity: 0; transform: scale(.3); }
+                55% { opacity: 1; transform: scale(1.05); }
+            }
+        }
         #close { color: var(--sub); padding: 7px; border-radius: 50%; background: #f0f4f3; }
         .result { display: flex; flex: 1; flex-direction: column; gap: 14px; }
         .result p { color: var(--sub); }
@@ -177,7 +214,8 @@
             .action:hover { background: #006557; }
         }
         @media (max-height: 833px) and (min-width: 861px) {
-            :root { --card-height: clamp(94px,13.6vh,111px); --gap: 20px; --answer-gap: 8px; --answer-height: clamp(45px,6.32vh,52px); }
+            .difficulty { margin-bottom: 11px; }
+            :root { --card-height: clamp(94px,13vh,111px); --gap: 20px; --answer-gap: 7px; --answer-height: clamp(45px,5.8vh,52px); }
             header .wrap { height: 64px; }
             .cities { margin-top: 18px; }
             .panel { padding-block: 20px 14px; }
@@ -226,6 +264,9 @@
             #question { margin-bottom: 14px; }
         }
         @media (max-width: 600px) {
+            .difficulty { margin-bottom: 11px; }
+            .modes button { min-width: 73px; gap: 5px; }
+            #modeInfo { font-size: 12px; }
             :root { --gap: 12px; }
             .wrap { width: calc(100% - 26px); }
             h1 { font-size: 20px; }
@@ -274,6 +315,9 @@
             .review { max-height: 185px; }
         }
         @media (max-width: 370px) {
+            .modes button { min-width: 66px; font-size: 13px; }
+            #modeInfo { font-size: 11px; }
+            #info ol { columns: 1; }
             .divider { display: none; }
             .brand { gap: 4px; }
             h1 { font-size: 18px; }
@@ -410,6 +454,20 @@
                 </div>
             </section>
             <section id="quizPanel" class="panel" aria-label="Quiz">
+                <div class="row difficulty">
+                    <div class="modes" role="group" aria-label="Difficulty" aria-describedby="modeInfo">
+                        <button id="easy" aria-pressed="true">
+                            <svg class="icon" aria-hidden="true" viewBox="0 0 18 18"><path d="M3 15v-4"/><path opacity=".45" d="M9 15V7m6 8V3"/></svg>
+                            Easy
+                        </button>
+                        <button id="hard" aria-pressed="false" aria-describedby="modeInfo" disabled>
+                            <span id="lock"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><rect x="3.5" y="8" width="13" height="10" rx="2.3"/><path d="M6.3 8V5.6a3.7 3.7 0 0 1 7.4 0V8M10 12v2"/></svg></span>
+                            <svg class="icon" aria-hidden="true" viewBox="0 0 18 18"><path d="M3 15v-4m6 4V7m6 8V3"/></svg>
+                            Hard
+                        </button>
+                    </div>
+                    <div id="modeInfo"><b id="poolSize"></b><span id="goal">9/10 unlocks Hard</span></div>
+                </div>
                 <div id="quiz">
                     <div class="row meta">
                         <b id="counter"></b>
@@ -456,6 +514,31 @@
         </div>
     </main>
     <dialog id="large" aria-label="Expanded neighborhood map"></dialog>
+    <dialog id="unlock" aria-labelledby="unlockTitle" aria-describedby="unlockScore">
+        <svg class="prize" viewBox="0 0 300 148" aria-hidden="true">
+            <circle cx="150" cy="76" r="68" fill="#e3f8ef"/>
+            <g class="burst" stroke-width="5" stroke-linecap="round">
+                <path stroke="#009b80" d="M76 37l-9-9m164 49 12-4M93 15l-3-9M45 99l-9 4"/>
+                <path stroke="#f8704a" d="M63 68l-9-3m147-45 6-12m38 95 10 5"/>
+                <path stroke="#ffbc42" d="M220 44l11-7M111 34l-3-6M74 115l-5 7"/>
+                <path fill="#ffba36" d="M86 47q1 10 11 11-10 1-11 12-1-11-11-12 10-1 11-11m113-13q1 13 14 14-13 1-14 14-1-13-14-14 13-1 14-14"/>
+                <circle cx="53" cy="39" r="3.5" fill="#ffa367"/><circle cx="229" cy="119" r="3" fill="#02967d"/>
+            </g>
+            <path d="m93 87 37-11 40 12 37-11 17 49-48 13-52-13-48 13z" fill="#26b792"/>
+            <path d="m130 76 40 12 6 51-52-13z" fill="#84e1b7"/>
+            <path d="m170 88 37-11 17 49-48 13z" fill="#008674"/>
+            <path d="m87 105 40-11 45 12 40-13m-104-10-16 51m38-58-6 50m46-38 6 51m16-57 14 49" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
+            <ellipse cx="150" cy="111" rx="17" ry="5" fill="#126450" opacity=".3"/>
+            <g class="prizePin">
+                <path d="M150 108C143 96 113 71 113 48a37 37 0 1 1 74 0c0 23-30 48-37 60Z" fill="#fd693f" stroke="white" stroke-width="4"/>
+                <path d="m150 25 7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2z" fill="#ffdd6a" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+        </svg>
+        <h2 id="unlockTitle">Congrats!<br>Hard mode unlocked</h2>
+        <p id="unlockScore"></p>
+        <button id="playHard" class="action">Play Hard <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button id="seeScore" class="link">Review results</button>
+    </dialog>
     <dialog id="info" aria-labelledby="dialogTitle">
         <div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
         <div id="details"></div>
@@ -770,14 +853,49 @@
             {"name": "Crossroads", "x": -4727, "y": -311, "hint": "A former shopping mall stood at the busy corner of 72nd and Dodge.", "fact": "The Crossroads district is at the junction of 72nd and Dodge streets, west of UNO and Memorial Park."}
         ]
     };
-    const rounds = {};
-    const decks = {};
+    // Ordered by recognizability for new players. See How to play for sources.
+    // Keep a few alternates here so the cutoff can grow with each city.
+    const rankings = {
+        sea: [
+            'Downtown', 'Capitol Hill', 'Pike Place Market', 'Ballard', 'Queen Anne', 'University District',
+            'Fremont', 'Pioneer Square', 'West Seattle', 'Chinatown–International District', 'South Lake Union',
+            'Belltown', 'SoDo', 'Green Lake', 'Central District', 'Alki', 'Beacon Hill', 'Wallingford',
+            'Rainier Valley', 'Georgetown', 'First Hill', 'Magnolia', 'Columbia City', 'Northgate',
+            'Lake City', 'Lower Queen Anne', 'Ravenna', 'Mount Baker', 'Seward Park', 'Rainier Beach'
+        ],
+        chi: [
+            'The Loop', 'Lincoln Park', 'Hyde Park', 'Lakeview', 'River North', 'Wicker Park',
+            'Chinatown', 'West Loop', 'Bronzeville', 'Logan Square', 'Pilsen', 'Magnificent Mile',
+            'South Loop', 'Old Town', 'Uptown', 'Wrigleyville', 'Humboldt Park', 'Rogers Park',
+            'Bridgeport', 'Streeterville', 'South Shore', 'Gold Coast', 'Lincoln Square', 'Andersonville',
+            'Little Village', 'Englewood', 'Pullman', 'Austin', 'O’Hare',
+            'Edgewater', 'Beverly', 'Bucktown', 'Near West Side', 'Near North Side', 'Woodlawn'
+        ],
+        oma: [
+            'Old Market', 'Downtown', 'Dundee', 'North Omaha', 'South Omaha', 'Benson', 'Midtown',
+            'Blackstone', 'Aksarben Village', 'West Omaha', 'Elkhorn', 'Millard', 'North Downtown',
+            'Florence', 'Little Bohemia', 'Little Italy', 'Joslyn Castle', 'Elmwood Park',
+            'Midtown Crossing', 'South 24th Street', 'Near North Side',
+            'Hanscom Park', 'Gold Coast', 'Kountze Place', 'Crossroads', 'Field Club', 'Regency'
+        ]
+    };
+    const easyPools = {};
+    for (const [key,places] of Object.entries(neighborhoods)) {
+        const count = Math.max(16, Math.ceil(places.length / 4));
+        easyPools[key] = rankings[key].slice(0,count).map(name => places.find(p => p.name === name));
+    }
+    const rounds = {easy:{}, hard:{}};
+    const decks = {easy:{}, hard:{}};
+    let mode = 'easy';
+    let hardUnlocked = false;
+    const unlockKey = 'neighborhood-quiz-hard-unlocked-v1';
     const storageKey = 'neighborhood-quiz-stats-v1';
     let city = 'sea';
     let round;
     const stats = {};
     let saved = true;
     try {
+        hardUnlocked = localStorage.getItem(unlockKey) === 'true';
         const stored = JSON.parse(localStorage.getItem(storageKey));
         for (const key of Object.keys(cities)) {
             const record = stored?.[key];
@@ -796,13 +914,18 @@
         }
         return order;
     }
+    function quizPool() {
+        return mode === 'easy' ? easyPools[city] : neighborhoods[city];
+    }
     function newRound(missed, welcome = false) {
-        const pool = neighborhoods[city];
-        // Work through the whole city before recycling questions. A round
+        const pool = quizPool();
+        // Work through the mode's pool before recycling questions. A round
         // spanning two decks still has ten distinct targets.
         const targets = missed ? shuffle(missed) : [];
         if (!missed) {
-            const deck = decks[city] ??= welcome ? [pool[0],...shuffle(pool.slice(1))] : shuffle(pool);
+            const first = neighborhoods[city][0];
+            const deck = decks[mode][city] ??= welcome && pool.includes(first)
+                ? [first,...shuffle(pool.filter(p => p !== first))] : shuffle(pool);
             targets.push(...deck.splice(0,10));
             if (targets.length < 10) {
                 deck.push(...shuffle(pool.filter(p=>!targets.includes(p))),...shuffle(targets));
@@ -824,11 +947,19 @@
     }
     function changeCity(id) {
         city = id;
-        round = rounds[id] ??= newRound(null,!stats[id]?.rounds);
+        round = rounds[mode][id] ??= newRound(null,mode === 'easy' && !stats[id]?.rounds);
         $('#mapLink').href = '#maps/'+city;
         showCity(city);
         render();
     }
+    function changeMode(nextMode) {
+        if (mode === nextMode || !hardUnlocked) return;
+        mode = nextMode;
+        changeCity(city);
+        focusGame();
+    }
+    $('#easy').onclick = () => changeMode('easy');
+    $('#hard').onclick = () => changeMode('hard');
     function showCity(id) {
         for (const button of document.querySelectorAll('.city')) {
             button.setAttribute('aria-pressed',button.dataset.city === id);
@@ -837,6 +968,11 @@
     }
     function render() {
         resetMap();
+        $('#easy').setAttribute('aria-pressed',mode === 'easy');
+        $('#hard').setAttribute('aria-pressed',mode === 'hard');
+        $('#hard').disabled = !hardUnlocked;
+        $('#lock').hidden = $('#goal').hidden = hardUnlocked;
+        $('#poolSize').textContent = quizPool().length + ' neighborhoods';
         $('#quiz').hidden = $('.bottom').hidden = round.finished;
         $('.result').hidden = !round.finished;
         if (round.finished) {
@@ -904,9 +1040,14 @@
     }
     function next() {
         if (!current().status || round.finished) return;
+        let celebrate = false;
         if (round.index+1 === round.questions.length) {
             round.finished = true;
             if (!round.practice) {
+                if (mode === 'easy' && !hardUnlocked && round.correct >= 9) {
+                    hardUnlocked = celebrate = true;
+                    try { localStorage.setItem(unlockKey, 'true'); } catch { saved = false; }
+                }
                 const record = stats[city] ??= {rounds:0,correct:0,best:0};
                 record.rounds++;
                 record.correct += round.correct;
@@ -916,7 +1057,16 @@
         } else round.index++;
         render();
         focusGame();
+        if (celebrate) {
+            $('#unlockScore').textContent = `You scored ${round.correct}/10 in ${cities[city]}! Hard mode is now available in all three cities.`;
+            $('#unlock').showModal();
+        }
     }
+    $('#playHard').onclick = () => {
+        $('#unlock').close();
+        changeMode('hard');
+    };
+    $('#seeScore').onclick = () => $('#unlock').close();
     function focusGame() {
         const title = round.finished ? $('.result h2') : $('#question');
         title.focus({preventScroll:true});
@@ -955,7 +1105,7 @@
         $('#play').onclick = () => restart();
     }
     function restart(missed) {
-        round = rounds[city] = newRound(missed);
+        round = rounds[mode][city] = newRound(missed);
         render();
         focusGame();
     }
@@ -994,17 +1144,24 @@
     $('#close').onclick = $('#done').onclick = () => $('#info').close();
     $('#help').onclick = () => info('How to play',`
         <p><b>Find the orange pin.</b> Pick a city, then use streets, parks and water to identify the neighborhood at the tip of the pin.</p>
+        <p><b>Start on Easy.</b> Score at least 9/10 in one Easy round to unlock Hard for every city on this device. Hard includes every neighborhood. Practice rounds don’t count.</p>
         <p><b>Choose one of six answers.</b> Click a name or press <kbd>A</kbd> through <kbd>F</kbd>. Drag or zoom the map to explore. Hints are free, and skipping reveals the answer.</p>
         <p><b>Learn as you go.</b> After each guess, the map shows the neighborhood’s name and outline. Each right answer earns one point. After ten questions you can review the map or practice the ones you missed.</p>
-        <p>Open Maps to study a whole city. Each city cycles through its neighborhoods across ten-question rounds. Your place is kept until you reload this page.</p>`);
+        <p>Open Maps to study a whole city. You can switch cities or unlocked modes without losing your place until you reload.</p>
+        <details>
+            <summary>Easy neighborhoods in ${cities[city]} (${easyPools[city].length})</summary>
+            <p>Easy covers the top quarter of each city, rounded up, with at least 16 neighborhoods. The quiz shuffles these places so you can learn them in any order.</p>
+            <ol>${easyPools[city].map(place => `<li>${place.name}</li>`).join('')}</ol>
+            <p>This ranking estimates which areas are easiest to recognize. It draws on mentions in <a href="https://github.com/wikijson/enwikivoyage/blob/master/${cities[city][0]}/${cities[city]}.json" target="_blank" rel="noopener">Wikivoyage’s 2014 city guide</a>, <a href="https://github.com/jlavista/wikipedia-geo-atlas" target="_blank" rel="noopener">Wikipedia readership in June 2026</a>, and local landmarks in the <a href="https://github.com/Gobig2026/national-register-open-data" target="_blank" rel="noopener">National Register of Historic Places</a>. We also considered well-known destinations and coverage across the city.</p>
+        </details>`);
     $('#stats').onclick = () => info('My stats',`
-        <p>Completed ten-question rounds on this device</p>
+        <p>Completed ten-question rounds across both modes on this device</p>
         <table class="stats"><thead><tr><th>City</th><th>Rounds</th><th>Best</th><th>Accuracy</th></tr></thead>
         <tbody>${Object.entries(cities).map(([key,name])=>{
             const r = stats[key];
             return `<tr><td>${name}</td><td>${r?.rounds || 0}</td><td>${r ? r.best+'/10':'—'}</td><td>${r ? Math.round(10*r.correct/r.rounds)+'%':'—'}</td></tr>`;
         }).join('')}</tbody></table>
-        <p>Practice sessions don’t count toward these scores.${saved?'':' Storage is unavailable, so scores only last until you reload.'}</p>`);
+        <p>Practice sessions don’t count toward these scores.${saved?'':' Storage is unavailable, so new scores and unlocks may only last until you reload.'}</p>`);
     $('#source').onclick = () => info('About these maps',`
         <p>These simplified maps use selected streets and landmarks. The pin marks a spot within each neighborhood. Local names and boundaries can vary. Seattle and Chicago outlines use simplified neighborhood data, sometimes combining adjacent subareas. The map marks hand-drawn or adjusted outlines as approximate when you select them. Larger districts can contain smaller neighborhoods.</p>
         <p><b>Seattle</b> · City of Seattle Street Network Database, <a href="https://github.com/seattleio/seattle-boundaries-data" target="_blank" rel="noopener">Seattle.io boundaries</a> and OpenStreetMap parks.</p>
