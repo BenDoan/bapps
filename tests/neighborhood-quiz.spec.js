@@ -46,6 +46,32 @@ function hasOutline(page) {
   });
 }
 
+test('every question fits its entire neighborhood before the reveal', async ({ page }) => {
+  await page.goto(app);
+  const clipped = await page.evaluate(() => {
+    const failures = [];
+    for (const key of Object.keys(cities)) {
+      changeCity(key);
+      for (const target of neighborhoods[key]) {
+        const outline = maps[key].districts[target.name];
+        for (const [w,h] of [[294,230], [364,287], [690,350], [716,570], [390,750]]) {
+          const { left, top, scale } = quizViewport(w,h,target);
+          for (let i = 0; i < outline.length; i += 2) {
+            const x = (outline[i]-left)*scale;
+            const y = (outline[i+1]-top)*scale;
+            if (x < 40 || x > w-40 || y < 40 || y > h-40) {
+              failures.push([key, target.name, w, h]);
+              break;
+            }
+          }
+        }
+      }
+    }
+    return failures;
+  });
+  expect(clipped).toEqual([]);
+});
+
 test('the quiz can zoom past its old limit and recenter before and after a guess', async ({ page }) => {
   await page.goto(app);
   const minus = page.getByRole('button', { name: 'Zoom out' });
@@ -82,9 +108,19 @@ test('offline map renders streets and a pin, supports zoom, recenter and expand'
   await page.goto(app);
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
+  const fitsNeighborhood = () => canvas.evaluate(el => {
+    const [west, north, east, south] = maps[city].districts[current().target.name].bounds;
+    return view.left <= west && view.top <= north &&
+      view.left + el.clientWidth / view.scale >= east &&
+      view.top + el.clientHeight / view.scale >= south;
+  });
+  await expect.poll(fitsNeighborhood).toBe(true);
   await expect.poll(() => canvas.evaluate(el => {
     const ctx = el.getContext('2d');
-    const pin = ctx.getImageData(el.width / 2, el.height / 2 - 12, 1, 1).data;
+    const { x, y } = current().target;
+    const pinX = (x-view.left)*view.scale;
+    const pinY = (y-view.top)*view.scale;
+    const pin = ctx.getImageData(pinX*el.width/el.clientWidth, (pinY-12)*el.height/el.clientHeight, 1, 1).data;
     const pixels = ctx.getImageData(0, 0, el.width, el.height).data;
     const colors = new Set(new Uint32Array(pixels.buffer));
     return pin[0] > 230 && pin[1] < 130 && colors.size > 100;
@@ -96,8 +132,10 @@ test('offline map renders streets and a pin, supports zoom, recenter and expand'
   await expect(scale).not.toHaveText(initial);
   await page.getByRole('button', { name: 'Recenter map' }).click();
   await expect(scale).toHaveText(initial);
+  await expect.poll(fitsNeighborhood).toBe(true);
   await page.getByRole('button', { name: 'Expand map' }).click();
   await expect(page.getByRole('dialog').locator('canvas')).toBeVisible();
+  await expect.poll(fitsNeighborhood).toBe(true);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.game canvas')).toBeVisible();
