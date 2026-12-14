@@ -142,3 +142,79 @@ test('a full round has unique targets, scored answers, practice and persistent s
   await expect(row.getByRole('cell').nth(1)).toHaveText('1');
   await expect(row.getByRole('cell').nth(2)).toHaveText(/[12]\/10/);
 });
+
+test('every neighborhood has an outline, an interior pin and unambiguous answer choices', async ({ page }) => {
+  await page.goto(app);
+  const issues = await page.evaluate(() => {
+    const errors = [];
+    for (const key of Object.keys(cities)) {
+      changeCity(key);
+      const pool = neighborhoods[key];
+      const targets = [...round.questions];
+      while (targets.length < pool.length) targets.push(...newRound().questions);
+      const names = new Set(targets.slice(0,pool.length).map(q => q.target.name));
+      if (names.size !== pool.length) errors.push(key + ' repeated a target before covering the city');
+      for (const target of pool) {
+        const { name, hint, fact, x, y } = target;
+        const outline = maps[key].districts[name];
+        if (!hint || !fact || !outline || outline.length < 8) {
+          errors.push(name);
+          continue;
+        }
+        const context = document.createElement('canvas').getContext('2d');
+        for (const [district, points] of Object.entries(maps[key].districts)) {
+          context.beginPath();
+          for (let i = 0; i < points.length; i += 2) context.lineTo(points[i], points[i+1]);
+          const inside = context.isPointInPath(x, y);
+          if (district === name && !inside) errors.push(name + ' has an invalid pin');
+          if (district !== name && inside && !target.related?.includes(district)) errors.push(name + ' overlaps ' + district);
+        }
+        const { choices } = newRound([target]).questions[0];
+        if (new Set(choices).size !== 6 || !choices.includes(target) ||
+            choices.some(p => target.related?.includes(p.name))) errors.push(name + ' has ambiguous choices');
+      }
+    }
+    return errors;
+  });
+  expect(issues).toEqual([]);
+});
+
+test('city maps show labeled outlines, search, and preserve a quiz in progress', async ({ page }) => {
+  await page.goto(app);
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  const options = await page.locator('.answer').allTextContents();
+  await page.getByRole('link', { name: 'Neighborhood maps' }).click();
+  const search = page.getByRole('searchbox');
+  const directory = page.locator('#places');
+  for (const [city, name] of [['Seattle', 'Ravenna'], ['Chicago', 'Bronzeville'], ['Omaha', 'Florence']]) {
+    await page.locator('.city').filter({ hasText: city }).click();
+    await expect(page.locator('canvas')).toHaveAttribute('aria-label', new RegExp(city));
+    await expect.poll(() => page.evaluate(() => labels.length)).toBeGreaterThan(1);
+    await expect(directory.getByRole('button', { name, exact: true })).toBeVisible();
+    await search.fill(name);
+    await directory.getByRole('button', { name, exact: true }).click();
+    await expect(page.locator('#selectedName')).toHaveText(name);
+    await expect.poll(() => hasOutline(page)).toBe(true);
+    await expect.poll(() => page.evaluate(() => labels[0]?.place.name)).toBe(name);
+    await page.getByRole('button', { name: 'Show whole city' }).click();
+    await expect(page.locator('#selectedName')).toBeHidden();
+  }
+  await page.getByRole('link', { name: 'Back to quiz' }).click();
+  await expect(page.locator('#counter')).toHaveText('Question 2 of 10');
+  expect(await page.locator('.answer').allTextContents()).toEqual(options);
+  await expect(page.locator('#placeLabel')).toBeHidden();
+});
+
+test('a phone can open a city map directly, tap a label and reset the view', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(app + '#maps/chi');
+  await expect(page.locator('canvas')).toHaveAttribute('aria-label', /Chicago/);
+  await expect.poll(() => page.evaluate(() => labels.length)).toBeGreaterThan(0);
+  const { x, y, place } = await page.evaluate(() => labels[0]);
+  await page.locator('canvas').click({ position: { x, y } });
+  await expect(page.locator('#selectedName')).toHaveText(place.name);
+  await page.getByRole('button', { name: 'Recenter map' }).click();
+  await expect(page.locator('#selectedName')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
