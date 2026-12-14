@@ -886,16 +886,23 @@
     }
     const rounds = {easy:{}, hard:{}};
     const decks = {easy:{}, hard:{}};
+    const selectedModes = {};
+    const unlockedCities = new Set();
+    const unlockKey = key => 'neighborhood-quiz-hard-unlocked-' + key + '-v1';
     let mode = 'easy';
-    let hardUnlocked = false;
-    const unlockKey = 'neighborhood-quiz-hard-unlocked-v1';
     const storageKey = 'neighborhood-quiz-stats-v1';
     let city = 'sea';
     let round;
     const stats = {};
     let saved = true;
+    function unlockHard(key) {
+        unlockedCities.add(key);
+        try { localStorage.setItem(unlockKey(key), 'true'); } catch { saved = false; }
+    }
     try {
-        hardUnlocked = localStorage.getItem(unlockKey) === 'true';
+        for (const key of Object.keys(cities)) {
+            if (localStorage.getItem(unlockKey(key)) === 'true') unlockedCities.add(key);
+        }
         const stored = JSON.parse(localStorage.getItem(storageKey));
         for (const key of Object.keys(cities)) {
             const record = stored?.[key];
@@ -903,6 +910,12 @@
                 && record.rounds > 0 && record.best <= 10 && record.correct <= record.rounds * 10) {
                 stats[key] = record;
             }
+        }
+        // The old global unlock didn't record a city. Carry it over only when
+        // exactly one city's best score could have earned it.
+        if (!unlockedCities.size && localStorage.getItem('neighborhood-quiz-hard-unlocked-v1') === 'true') {
+            const candidates = Object.keys(stats).filter(key => stats[key].best >= 9);
+            if (candidates.length === 1) unlockHard(candidates[0]);
         }
     } catch { saved = false; }
 
@@ -947,14 +960,15 @@
     }
     function changeCity(id) {
         city = id;
+        mode = selectedModes[id] ?? 'easy';
         round = rounds[mode][id] ??= newRound(null,mode === 'easy' && !stats[id]?.rounds);
         $('#mapLink').href = '#maps/'+city;
         showCity(city);
         render();
     }
     function changeMode(nextMode) {
-        if (mode === nextMode || !hardUnlocked) return;
-        mode = nextMode;
+        if (mode === nextMode || !unlockedCities.has(city)) return;
+        selectedModes[city] = nextMode;
         changeCity(city);
         focusGame();
     }
@@ -970,6 +984,7 @@
         resetMap();
         $('#easy').setAttribute('aria-pressed',mode === 'easy');
         $('#hard').setAttribute('aria-pressed',mode === 'hard');
+        const hardUnlocked = unlockedCities.has(city);
         $('#hard').disabled = !hardUnlocked;
         $('#lock').hidden = $('#goal').hidden = hardUnlocked;
         $('#poolSize').textContent = quizPool().length + ' neighborhoods';
@@ -1044,9 +1059,9 @@
         if (round.index+1 === round.questions.length) {
             round.finished = true;
             if (!round.practice) {
-                if (mode === 'easy' && !hardUnlocked && round.correct >= 9) {
-                    hardUnlocked = celebrate = true;
-                    try { localStorage.setItem(unlockKey, 'true'); } catch { saved = false; }
+                if (mode === 'easy' && !unlockedCities.has(city) && round.correct >= 9) {
+                    unlockHard(city);
+                    celebrate = true;
                 }
                 const record = stats[city] ??= {rounds:0,correct:0,best:0};
                 record.rounds++;
@@ -1058,7 +1073,7 @@
         render();
         focusGame();
         if (celebrate) {
-            $('#unlockScore').textContent = `You scored ${round.correct}/10 in ${cities[city]}! Hard mode is now available in all three cities.`;
+            $('#unlockScore').textContent = `You scored ${round.correct}/10 in ${cities[city]}! Try all ${neighborhoods[city].length} neighborhoods in Hard mode.`;
             $('#unlock').showModal();
         }
     }
@@ -1144,7 +1159,7 @@
     $('#close').onclick = $('#done').onclick = () => $('#info').close();
     $('#help').onclick = () => info('How to play',`
         <p><b>Find the orange pin.</b> Pick a city, then use streets, parks and water to identify the neighborhood at the tip of the pin.</p>
-        <p><b>Start on Easy.</b> Score at least 9/10 in one Easy round to unlock Hard for every city on this device. Hard includes every neighborhood. Practice rounds don’t count.</p>
+        <p><b>Unlock Hard in each city.</b> Score at least 9/10 in one Easy round to unlock every neighborhood in that city. This device remembers each unlock. Practice rounds don’t count.</p>
         <p><b>Choose one of six answers.</b> Click a name or press <kbd>A</kbd> through <kbd>F</kbd>. Drag or zoom the map to explore. Hints are free, and skipping reveals the answer.</p>
         <p><b>Learn as you go.</b> After each guess, the map shows the neighborhood’s name and outline. Each right answer earns one point. After ten questions you can review the map or practice the ones you missed.</p>
         <p>Open Maps to study a whole city. You can switch cities or unlocked modes without losing your place until you reload.</p>

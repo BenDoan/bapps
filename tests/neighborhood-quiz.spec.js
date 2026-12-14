@@ -205,7 +205,11 @@ test('How to play lists the ranked Easy pool and its sources for each city', asy
 });
 
 test('Easy and Hard cycle through the correct pools with six unambiguous choices', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('neighborhood-quiz-hard-unlocked-v1', 'true'));
+  await page.addInitScript(() => {
+    for (const city of ['sea', 'chi', 'oma']) {
+      localStorage.setItem(`neighborhood-quiz-hard-unlocked-${city}-v1`, 'true');
+    }
+  });
   await page.goto(app);
   const issues = await page.evaluate(() => {
     const errors = [];
@@ -287,7 +291,45 @@ test('Hard stays locked for previous scores, an 8/10 and a perfect practice roun
   await expect(hard).toBeDisabled();
 });
 
-test('9/10 unlocks Hard once, keeps separate rounds and works across cities and reloads', async ({ page }) => {
+test('a legacy unlock carries over only when the qualifying city is unambiguous', async ({ page }) => {
+  await page.goto(app);
+  await page.evaluate(() => {
+    localStorage.setItem('neighborhood-quiz-hard-unlocked-v1', 'true');
+    localStorage.setItem('neighborhood-quiz-stats-v1', JSON.stringify({
+      sea: {rounds:1, correct:8, best:8}, chi: {rounds:1, correct:9, best:9}
+    }));
+  });
+  await page.reload();
+  await expect(page.locator('#hard')).toBeDisabled();
+  await page.locator('[data-city="chi"]').click();
+  await expect(page.locator('#hard')).toBeEnabled();
+  await expect(page.locator('#unlock')).toBeHidden();
+  await page.locator('[data-city="oma"]').click();
+  await expect(page.locator('#hard')).toBeDisabled();
+  await page.evaluate(() => localStorage.removeItem('neighborhood-quiz-hard-unlocked-v1'));
+  await page.reload();
+  await page.locator('[data-city="chi"]').click();
+  await expect(page.locator('#hard')).toBeEnabled();
+});
+
+test('a legacy global unlock never grants Hard to multiple high-scoring cities', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('neighborhood-quiz-hard-unlocked-v1', 'true');
+    localStorage.setItem('neighborhood-quiz-stats-v1', JSON.stringify({
+      sea: {rounds:1, correct:10, best:10}, chi: {rounds:1, correct:9, best:9}
+    }));
+  });
+  await page.goto(app);
+  for (const city of ['sea', 'chi', 'oma']) {
+    await page.locator(`[data-city="${city}"]`).click();
+    await expect(page.locator('#hard')).toBeDisabled();
+  }
+  await page.locator('#stats').click();
+  await expect(page.locator('.stats')).toContainText('10/10');
+  await expect(page.locator('.stats')).toContainText('9/10');
+});
+
+test('Hard unlocks once per city, restores each round and stays unlocked after reload', async ({ page }) => {
   await page.setViewportSize({width:390, height:844});
   await page.goto(app);
   await page.locator('[data-city="chi"]').click();
@@ -296,6 +338,7 @@ test('9/10 unlocks Hard once, keeps separate rounds and works across cities and 
   const popup = page.getByRole('dialog', { name: /Congrats/ });
   await expect(popup).toBeVisible();
   await expect(popup).toContainText('9/10 in Chicago');
+  await expect(popup).toContainText('116 neighborhoods');
   await expect(popup.locator('.burst')).toHaveCSS('animation-name', 'celebrate');
   await popup.getByRole('button', { name: 'Play Hard' }).click();
   await expect(page.locator('#hard')).toHaveAttribute('aria-pressed', 'true');
@@ -312,11 +355,29 @@ test('9/10 unlocks Hard once, keeps separate rounds and works across cities and 
   await expect(page.locator('#counter')).toHaveText('Question 2 of 10');
   await expect(page.locator('.answer')).toHaveText(choices);
   await page.locator('[data-city="oma"]').click();
+  await expect(page.locator('#easy')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#hard')).toBeDisabled();
+  await expect(page.locator('#goal')).toBeVisible();
+  await expect(page.locator('#poolSize')).toHaveText('21 neighborhoods');
+  await finishRound(page, 10);
+  await expect(popup).toContainText('10/10 in Omaha');
+  await popup.getByRole('button', { name: 'Play Hard' }).click();
   await expect(page.locator('#poolSize')).toHaveText('83 neighborhoods');
+  await page.locator('[data-city="sea"]').click();
+  await expect(page.locator('#hard')).toBeDisabled();
+  await expect(page.locator('#poolSize')).toHaveText('24 neighborhoods');
+  await page.locator('[data-city="chi"]').click();
+  await expect(page.locator('#hard')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#counter')).toHaveText('Question 2 of 10');
+  await expect(page.locator('.answer')).toHaveText(choices);
   await page.reload();
-  await expect(page.locator('#hard')).toBeEnabled();
-  await page.locator('#hard').click();
-  await expect(page.locator('#poolSize')).toHaveText('94 neighborhoods');
+  await expect(page.locator('#hard')).toBeDisabled();
+  for (const city of ['chi', 'oma']) {
+    await page.locator(`[data-city="${city}"]`).click();
+    await expect(page.locator('#easy')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#hard')).toBeEnabled();
+    await expect(page.locator('#goal')).toBeHidden();
+  }
 });
 
 test('a perfect Easy round unlocks Hard with a reduced-motion option to review results', async ({ page }) => {
