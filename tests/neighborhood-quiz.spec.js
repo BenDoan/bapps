@@ -46,6 +46,30 @@ function hasOutline(page) {
   });
 }
 
+test('zooming out doubles the visible distance and recenter restores the view', async ({ page }) => {
+  await page.goto(app);
+  const minus = page.getByRole('button', { name: 'Zoom out' });
+  const scale = page.locator('#scale');
+  const feetPerPixel = () => scale.evaluate(el =>
+    Number(el.textContent.replace(/\D/g, '')) / el.getBoundingClientRect().width);
+  await expect(scale).toHaveText(/ft/);
+  const initial = await feetPerPixel();
+  await minus.click();
+  await minus.click();
+  await expect(minus).toBeEnabled();
+  await page.locator('canvas').press('-');
+  await expect(minus).toBeDisabled();
+  expect((await feetPerPixel()) / initial).toBeCloseTo(2, 1);
+  await page.getByRole('button', { name: 'Recenter map' }).click();
+  await expect.poll(feetPerPixel).toBeCloseTo(initial);
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.locator('#placeLabel')).toBeVisible();
+  const revealed = await feetPerPixel();
+  await minus.click();
+  await expect.poll(feetPerPixel).toBeGreaterThan(revealed);
+  await expect.poll(() => hasOutline(page)).toBe(true);
+});
+
 test('offline map renders streets and a pin, supports zoom, recenter and expand', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(app);
