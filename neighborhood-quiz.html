@@ -1265,29 +1265,31 @@
         if (place) selectPlace(place);
     }
 
-    function quizViewport(w,h,target,district) {
-        view.maximum = 3.6;
-        let base = Math.max(w,h) / (w < 500 ? 2250 : 3060);
-        let offsetX = 0, offsetY = 0;
-        if (district) {
-            // Fit the whole outline inside the controls. Keep some context for very small districts.
-            const [x1,y1,x2,y2] = bounds(district);
-            const marginX = w < 500 ? 48 : 74;
-            const marginY = h < 360 ? 44 : 65;
-            const fit = Math.min((w-2*marginX)/(x2-x1), (h-2*marginY)/(y2-y1));
-            base = Math.max(.01,Math.min(fit,base * 2.45));
-            offsetX = target.x - (x1+x2)/2;
-            offsetY = target.y - (y1+y2)/2;
-        }
+    function quizViewport(w,h,target) {
+        // Frame the same area before and after the guess, even for off-center pins.
+        const [x1,y1,x2,y2] = maps[city].districts[target.name].bounds;
+        const marginX = Math.min(w/4, w < 500 ? 54 : 74);
+        const marginY = Math.min(h/4, h < 360 ? 56 : 68);
+        const fit = Math.min((w-2*marginX)/(x2-x1), (h-2*marginY)/(y2-y1));
+        const streetScale = Math.max(w,h) / (w < 500 ? 2250 : 3060);
+        // Keep context around tiny districts and allow street-level zoom in large ones.
+        const base = Math.min(fit,streetScale * 2.45);
+        view.maximum = 3.6 * Math.max(1,streetScale/base);
+        view.zoom = Math.min(view.zoom,view.maximum);
         const scale = base * view.zoom;
-        // Keep the target in view even on a narrow phone.
-        const limit = (delta, size, offset) => {
-            const max = district ? Math.max(0, size/2 - (size<500 ? 44 : 65)) : size * .38;
-            return Math.max(-max, Math.min(max,(delta+offset)*scale))/scale - offset;
+        // Zoom in around the pin and keep it clear of the controls when panning.
+        const pinOffset = (delta, offset, size, margin) => {
+            const max = size/2 - margin;
+            return Math.max(-max, Math.min(max,delta*scale + offset));
         };
-        view.x = limit(view.x,w,offsetX);
-        view.y = limit(view.y,h,offsetY);
-        const pinX = w/2 + (view.x+offsetX)*scale, pinY = h/2 + (view.y+offsetY)*scale;
+        const anchorScale = Math.min(base,scale);
+        const offsetX = (target.x - (x1+x2)/2)*anchorScale;
+        const offsetY = (target.y - (y1+y2)/2)*anchorScale;
+        const dx = pinOffset(view.x,offsetX,w,marginX);
+        const dy = pinOffset(view.y,offsetY,h,marginY);
+        view.x = (dx-offsetX)/scale;
+        view.y = (dy-offsetY)/scale;
+        const pinX = w/2 + dx, pinY = h/2 + dy;
         const left = target.x - pinX / scale, top = target.y - pinY / scale;
         return {left,top,scale,pinX,pinY};
     }
@@ -1367,14 +1369,16 @@
         const data = maps[mapCity || city];
         const target = mapCity ? selected : locationForMap();
         const district = !mapCity && isRevealed() ? data.districts[target.name] : null;
-        const {left,top,scale,pinX,pinY} = mapCity ? cityViewport(data,w,h) : quizViewport(w,h,target,district);
+        const {left,top,scale,pinX,pinY} = mapCity ? cityViewport(data,w,h) : quizViewport(w,h,target);
         Object.assign(view,{left,top,scale});
         const right = left + w / scale, bottom = top + h / scale;
         const px = x => (x - left) * scale;
         const py = y => (y - top) * scale;
         const inView = ([x,y,r,b]) => r > left-80 && b > top-80 && x < right+80 && y < bottom+80;
         const regional = Math.max(w,h)/scale > 62000 && (!mapCity || view.zoom < 1);
-        const roads = scale < .002 ? [] : data.roads.filter(road => (scale >= .055 || road[0] >= 3) && inView(road.bounds));
+        // Keep street and landmark clues when fitting large neighborhoods on phones.
+        const showQuizClues = !mapCity && view.zoom >= 1;
+        const roads = scale < .002 ? [] : data.roads.filter(road => (showQuizClues || scale >= .055 || road[0] >= 3) && inView(road.bounds));
         function path(points, close) {
             ctx.moveTo(px(points[0]), py(points[1]));
             for (let i = 2; i < points.length; i += 2) ctx.lineTo(px(points[i]), py(points[i+1]));
@@ -1507,7 +1511,7 @@
         }
         const used = new Set();
         for (const [name,x,y,kind,angle] of regional ? [] : data.labels) {
-            if (scale < .055 && kind !== 'water') continue;
+            if (!showQuizClues && scale < .055 && kind !== 'water') continue;
             const a = px(x), b = py(y);
             if (used.has(name) || reveals(name) || a<0 || a>w || b<0 || b>h) continue;
             const dir = angle*Math.PI/180;
@@ -1542,7 +1546,8 @@
             ctx.restore();
         }
         for (const [type,name,pts] of roads) {
-            if (scale < .03 || (mapCity && (scale < .055 || (type < 3 && scale < .14)))) continue;
+            if (!showQuizClues && scale < .03) continue;
+            if (mapCity && (scale < .055 || (type < 3 && scale < .14))) continue;
             if (!name || used.has(name) || reveals(name)) continue;
             const major = type >= 3;
             if (!major && view.zoom < .76 && compact && used.size >= 2) continue;
