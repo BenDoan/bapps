@@ -46,7 +46,7 @@ function hasOutline(page) {
   });
 }
 
-test('zooming out doubles the visible distance and recenter restores the view', async ({ page }) => {
+test('the quiz can zoom past its old limit and recenter before and after a guess', async ({ page }) => {
   await page.goto(app);
   const minus = page.getByRole('button', { name: 'Zoom out' });
   const scale = page.locator('#scale');
@@ -58,8 +58,10 @@ test('zooming out doubles the visible distance and recenter restores the view', 
   await minus.click();
   await expect(minus).toBeEnabled();
   await page.locator('canvas').press('-');
-  await expect(minus).toBeDisabled();
-  expect((await feetPerPixel()) / initial).toBeCloseTo(2, 1);
+  await expect.poll(async () => (await feetPerPixel()) / initial).toBeCloseTo(2, 1);
+  await expect(minus).toBeEnabled();
+  await minus.click();
+  await expect.poll(async () => (await feetPerPixel()) / initial).toBeGreaterThan(2.4);
   await page.getByRole('button', { name: 'Recenter map' }).click();
   await expect.poll(feetPerPixel).toBeCloseTo(initial);
   await page.getByRole('button', { name: 'Skip' }).click();
@@ -68,6 +70,11 @@ test('zooming out doubles the visible distance and recenter restores the view', 
   await minus.click();
   await expect.poll(feetPerPixel).toBeGreaterThan(revealed);
   await expect.poll(() => hasOutline(page)).toBe(true);
+  for (let i = 0; i < 3; i++) await page.locator('canvas').press('-');
+  await expect(minus).toBeEnabled();
+  await expect(page.locator('#placeLabel')).toHaveText('Fremont');
+  await page.getByRole('button', { name: 'Recenter map' }).click();
+  await expect.poll(feetPerPixel).toBeCloseTo(revealed);
 });
 
 test('offline map renders streets and a pin, supports zoom, recenter and expand', async ({ page }) => {
@@ -217,4 +224,32 @@ test('a phone can open a city map directly, tap a label and reset the view', asy
   await page.getByRole('button', { name: 'Recenter map' }).click();
   await expect(page.locator('#selectedName')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('extended zoom works on quiz and city maps, including regional scales', async ({ page }) => {
+  await page.goto(app);
+  const minus = page.getByRole('button', { name: 'Zoom out' });
+  const scale = page.locator('#scale');
+  const routes = { quiz: /mystery neighborhood/, 'maps/sea': /Seattle/, 'maps/chi': /Chicago/, 'maps/oma': /Omaha/ };
+  for (const [route, heading] of Object.entries(routes)) {
+    await page.goto(app + '#' + route);
+    await expect(page.locator('canvas')).toHaveAttribute('aria-label', heading);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+    const before = await scale.textContent();
+    await expect(minus).toBeEnabled();
+    await minus.evaluate(button => {
+      for (let i = 0; i < 30; i++) button.click();
+    });
+    await expect(scale).toHaveText(/mi$/);
+    await expect(scale).not.toHaveText(before);
+    const far = await scale.textContent();
+    await minus.evaluate(button => {
+      for (let i = 0; i < 12; i++) button.click();
+    });
+    await expect(scale).not.toHaveText(far);
+    await expect(minus).toBeEnabled();
+    await page.locator('canvas').press('Home');
+    await expect(scale).toHaveText(before);
+    await expect(page.locator('#placeLabel')).toBeHidden();
+  }
 });
