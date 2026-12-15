@@ -5,7 +5,7 @@ const app = '/neighborhood-quiz';
 test('each city has a playable map and keeps its place when switching cities', async ({ page }) => {
   await page.goto(app);
   const choices = page.locator('.answer');
-  for (const [city, first] of [['Seattle', 'Fremont'], ['Chicago', 'Wicker Park'], ['Omaha', 'Old Market'], ['New York City', 'Greenwich Village']]) {
+  for (const [city, first] of [['Seattle', 'Fremont'], ['Chicago', 'Wicker Park'], ['Omaha', 'Old Market'], ['New York', 'Greenwich Village']]) {
     const button = page.getByRole('button', { name: new RegExp(city) }).first();
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
@@ -400,7 +400,7 @@ test('city maps show labeled outlines, search, and preserve a quiz in progress',
   await page.getByRole('link', { name: 'Neighborhood maps' }).click();
   const search = page.getByRole('searchbox');
   const directory = page.locator('#places');
-  for (const [city, name] of [['Seattle', 'Ravenna'], ['Chicago', 'Bronzeville'], ['Omaha', 'Florence'], ['New York City', 'Harlem']]) {
+  for (const [city, name] of [['Seattle', 'Ravenna'], ['Chicago', 'Bronzeville'], ['Omaha', 'Florence'], ['New York', 'Harlem']]) {
     await page.locator('.city').filter({ hasText: city }).click();
     await expect(page.locator('canvas')).toHaveAttribute('aria-label', new RegExp(city));
     await expect.poll(() => page.evaluate(() => labels.length)).toBeGreaterThan(1);
@@ -433,8 +433,12 @@ test('a phone can open a city map directly, tap a label and reset the view', asy
 });
 
 test('NYC maps search all five boroughs and start a separately unlockable quiz', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(app + '#maps/nyc');
+  const card = page.locator('[data-city="nyc"]');
+  await expect(card.locator('.place')).toHaveText('New York');
+  await expect(card.locator('.state')).toHaveText('New York');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(card).toHaveText('New York', { useInnerText: true });
   await expect(page.locator('#total')).toHaveText('290');
   const search = page.getByRole('searchbox');
   const directory = page.locator('#places');
