@@ -5,7 +5,7 @@ const app = '/neighborhood-quiz';
 test('each city has a playable map and keeps its place when switching cities', async ({ page }) => {
   await page.goto(app);
   const choices = page.locator('.answer');
-  for (const [city, first] of [['Seattle', 'Fremont'], ['Chicago', 'Wicker Park'], ['Omaha', 'Old Market']]) {
+  for (const [city, first] of [['Seattle', 'Fremont'], ['Chicago', 'Wicker Park'], ['Omaha', 'Old Market'], ['New York City', 'Greenwich Village']]) {
     const button = page.getByRole('button', { name: new RegExp(city) }).first();
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
@@ -191,7 +191,7 @@ test('a full round has unique targets, scored answers, practice and persistent s
 test('How to play lists the ranked Easy pool and its sources for each city', async ({ page }) => {
   await page.setViewportSize({width:320, height:568});
   await page.goto(app);
-  for (const [key, size, first] of [['sea', 24, 'Downtown'], ['chi', 29, 'The Loop'], ['oma', 21, 'Old Market']]) {
+  for (const [key, size, first] of [['sea', 24, 'Downtown'], ['chi', 29, 'The Loop'], ['oma', 21, 'Old Market'], ['nyc', 73, 'Greenwich Village']]) {
     await page.locator(`[data-city="${key}"]`).click();
     await page.locator('#help').click();
     const ranking = page.locator('#details details');
@@ -206,14 +206,14 @@ test('How to play lists the ranked Easy pool and its sources for each city', asy
 
 test('Easy and Hard cycle through the correct pools with six unambiguous choices', async ({ page }) => {
   await page.addInitScript(() => {
-    for (const city of ['sea', 'chi', 'oma']) {
+    for (const city of ['sea', 'chi', 'oma', 'nyc']) {
       localStorage.setItem(`neighborhood-quiz-hard-unlocked-${city}-v1`, 'true');
     }
   });
   await page.goto(app);
   const issues = await page.evaluate(() => {
     const errors = [];
-    const expected = { sea: 24, chi: 29, oma: 21 };
+    const expected = { sea: 24, chi: 29, oma: 21, nyc: 73 };
     for (const key of Object.keys(cities)) {
       changeCity(key);
       for (const level of ['easy', 'hard']) {
@@ -320,7 +320,7 @@ test('a legacy global unlock never grants Hard to multiple high-scoring cities',
     }));
   });
   await page.goto(app);
-  for (const city of ['sea', 'chi', 'oma']) {
+  for (const city of ['sea', 'chi', 'oma', 'nyc']) {
     await page.locator(`[data-city="${city}"]`).click();
     await expect(page.locator('#hard')).toBeDisabled();
   }
@@ -400,7 +400,7 @@ test('city maps show labeled outlines, search, and preserve a quiz in progress',
   await page.getByRole('link', { name: 'Neighborhood maps' }).click();
   const search = page.getByRole('searchbox');
   const directory = page.locator('#places');
-  for (const [city, name] of [['Seattle', 'Ravenna'], ['Chicago', 'Bronzeville'], ['Omaha', 'Florence']]) {
+  for (const [city, name] of [['Seattle', 'Ravenna'], ['Chicago', 'Bronzeville'], ['Omaha', 'Florence'], ['New York City', 'Harlem']]) {
     await page.locator('.city').filter({ hasText: city }).click();
     await expect(page.locator('canvas')).toHaveAttribute('aria-label', new RegExp(city));
     await expect.poll(() => page.evaluate(() => labels.length)).toBeGreaterThan(1);
@@ -432,11 +432,41 @@ test('a phone can open a city map directly, tap a label and reset the view', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('NYC maps search all five boroughs and start a separately unlockable quiz', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(app + '#maps/nyc');
+  await expect(page.locator('#total')).toHaveText('290');
+  const search = page.getByRole('searchbox');
+  const directory = page.locator('#places');
+  const counts = { Manhattan: 55, Brooklyn: 61, Queens: 67, Bronx: 49, 'Staten Island': 58 };
+  for (const [borough, count] of Object.entries(counts)) {
+    await search.fill(borough);
+    await expect(directory.getByRole('button')).toHaveCount(count);
+  }
+  await search.fill('Bed-Stuy');
+  await directory.getByRole('button', { name: 'Bedford-Stuyvesant', exact: true }).click();
+  await expect(page.locator('#description')).toContainText('Brooklyn');
+  await expect(page.locator('#selectedName')).toHaveText('Bedford-Stuyvesant');
+  await page.locator('#source').click();
+  await expect(page.getByRole('dialog')).toContainText('CC BY-SA 4.0');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Back to quiz' }).click();
+  await expect(page.locator('#poolSize')).toHaveText('73 neighborhoods');
+  await expect(page.locator('#hard')).toBeDisabled();
+  await finishRound(page, 9);
+  const popup = page.getByRole('dialog', { name: /Congrats/ });
+  await expect(popup).toContainText('9/10 in New York City');
+  await popup.getByRole('button', { name: 'Play Hard' }).click();
+  await expect(page.locator('#poolSize')).toHaveText('290 neighborhoods');
+  await page.locator('[data-city="sea"]').click();
+  await expect(page.locator('#hard')).toBeDisabled();
+});
+
 test('extended zoom works on quiz and city maps, including regional scales', async ({ page }) => {
   await page.goto(app);
   const minus = page.getByRole('button', { name: 'Zoom out' });
   const scale = page.locator('#scale');
-  const routes = { quiz: /mystery neighborhood/, 'maps/sea': /Seattle/, 'maps/chi': /Chicago/, 'maps/oma': /Omaha/ };
+  const routes = { quiz: /mystery neighborhood/, 'maps/sea': /Seattle/, 'maps/chi': /Chicago/, 'maps/oma': /Omaha/, 'maps/nyc': /New York City/ };
   for (const [route, heading] of Object.entries(routes)) {
     await page.goto(app + '#' + route);
     await expect(page.locator('canvas')).toHaveAttribute('aria-label', heading);
