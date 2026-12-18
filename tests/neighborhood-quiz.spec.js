@@ -262,6 +262,59 @@ test('Easy and Hard cycle through the correct pools with six unambiguous choices
   expect(issues).toEqual([]);
 });
 
+test('related links go both ways and unrelated outlines do not overlap', async ({ page }) => {
+  await page.goto(app);
+  const issues = await page.evaluate(() => {
+    const errors = [];
+    const inside = (points, x, y) => {
+      let hit = false;
+      for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
+        const [xi, yi, xj, yj] = [points[i], points[i+1], points[j], points[j+1]];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit;
+      }
+      return hit;
+    };
+    const polygonArea = points => {
+      let sum = 0;
+      for (let i = 0; i < points.length - 2; i += 2) sum += points[i] * points[i+3] - points[i+2] * points[i+1];
+      return Math.abs(sum / 2);
+    };
+    const step = 25;
+    for (const key of Object.keys(cities)) {
+      const byName = Object.fromEntries(neighborhoods[key].map(p => [p.name, p]));
+      const related = (a, b) => byName[a].related?.includes(b) || byName[b].related?.includes(a);
+      for (const place of neighborhoods[key]) {
+        for (const other of place.related || []) {
+          if (!byName[other]?.related?.includes(place.name)) errors.push(`${key}: ${place.name} → ${other} is one-way`);
+        }
+      }
+      const districts = Object.entries(maps[key].districts);
+      for (let i = 0; i < districts.length; i++) {
+        const [a, pa] = districts[i];
+        for (let j = i + 1; j < districts.length; j++) {
+          const [b, pb] = districts[j];
+          if (related(a, b)) continue;
+          const left = Math.max(pa.bounds[0], pb.bounds[0]), top = Math.max(pa.bounds[1], pb.bounds[1]);
+          const right = Math.min(pa.bounds[2], pb.bounds[2]), bottom = Math.min(pa.bounds[3], pb.bounds[3]);
+          if (left >= right || top >= bottom) continue;
+          let cells = 0;
+          for (let x = left + step / 2; x < right; x += step) {
+            for (let y = top + step / 2; y < bottom; y += step) if (inside(pa, x, y) && inside(pb, x, y)) cells++;
+          }
+          // Allow simplification slivers, but not real overlaps between unrelated places.
+          const area = cells * step * step;
+          const share = area / Math.min(polygonArea(pa), polygonArea(pb));
+          if (area >= 50000 || (area >= 20000 && share >= .04)) {
+            errors.push(`${key}: ${a} overlaps ${b} by ${Math.round(area / 1000) / 1000} km²`);
+          }
+        }
+      }
+    }
+    return errors;
+  });
+  expect(issues).toEqual([]);
+});
+
 // Use the answer key to reach specific scores, then finish through the results button.
 async function finishRound(page, correct) {
   await page.evaluate(count => {
