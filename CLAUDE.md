@@ -80,6 +80,16 @@ All apps must include a back button in the top-left corner that links to the hom
 </a>
 ```
 
+### Tests
+
+Browser tests live in `tests/` (Playwright) and run in CI on every pull request. Run them before pushing:
+
+```bash
+npm ci && npm test
+```
+
+In a sandbox with a preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its path instead of installing a browser. When you change an app's behavior on purpose, update its spec in the same change.
+
 ### Architecture
 
 - Each app is a standalone HTML file with embedded CSS and JavaScript

@@ -1279,7 +1279,7 @@
         function renderHeadline(sel) {
             headlineEl.style.gridTemplateColumns = 'repeat(' + sel.length + ', minmax(0, 1fr))';
             headlineEl.innerHTML = sel.map(e =>
-                '<div class="city-card ' + e.L + '">' + cityCard(e) + '</div>').join('');
+                '<div class="city-card ' + e.L + '" id="card' + e.L.toUpperCase() + '">' + cityCard(e) + '</div>').join('');
         }
         function signed(kind, delta) {
             const u = unit(kind);
@@ -1510,8 +1510,8 @@
                 const c = e.c;
                 let s = escapeHtml(c.n + ', ' + c.s + ': ' + c.st) + ' (' + c.id + ')';
                 if (c.ss) s += ', snowfall from ' + escapeHtml(c.ss.name) + ' ' + c.ss.km.toFixed(0) + ' km away';
-                if (!c.dp) s += ', which has no published hourly normals, so dew point, wind and the ' +
-                    'feels-like estimates are unavailable';
+                if (!c.dp) s += ', which has no published hourly normals, so its BenFactor uses a dew point ' +
+                    'estimated from temperature and humidity, and wind and the feels-like estimates are unavailable';
                 return s;
             });
             provenanceEl.innerHTML = '<strong>Stations:</strong> ' + parts.join('. ') + '.';
@@ -2282,6 +2282,7 @@
                 if (pair && k === 0) {
                     const swap = document.createElement('button');
                     swap.className = 'btn swap';
+                    swap.id = 'swapBtn';
                     swap.type = 'button';
                     swap.title = 'Swap cities';
                     swap.setAttribute('aria-label', 'Swap cities');
