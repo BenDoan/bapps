@@ -15,6 +15,8 @@
         :root {
             --a: #7cb0ff;
             --b: #ffa45c;
+            --c: #7fd98a;
+            --d: #e58fd9;
             --card: rgba(255, 255, 255, 0.06);
             --line: rgba(255, 255, 255, 0.12);
             --muted: rgba(255, 255, 255, 0.6);
@@ -95,8 +97,25 @@
             margin-bottom: 0.35rem;
         }
 
+        .picker label { display: flex; justify-content: space-between; align-items: center; }
         .picker.a label { color: var(--a); }
         .picker.b label { color: var(--b); }
+        .picker.c label { color: var(--c); }
+        .picker.d label { color: var(--d); }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.7rem;
+            text-transform: none;
+            letter-spacing: 0;
+            cursor: pointer;
+            padding: 0 0.2rem;
+        }
+
+        .remove-btn:hover { color: white; }
 
         .combo-input, .btn {
             width: 100%;
@@ -150,6 +169,8 @@
         .opt mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; }
         .picker.a .opt mark { color: var(--a); }
         .picker.b .opt mark { color: var(--b); }
+        .picker.c .opt mark { color: var(--c); }
+        .picker.d .opt mark { color: var(--d); }
         .opt-station { color: var(--muted); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
         .opt-empty { padding: 0.65rem 0.75rem; font-size: 0.85rem; color: var(--muted); }
 
@@ -189,6 +210,23 @@
 
         .city-card.a { border-top: 3px solid var(--a); }
         .city-card.b { border-top: 3px solid var(--b); }
+        .city-card.c { border-top: 3px solid var(--c); }
+        .city-card.d { border-top: 3px solid var(--d); }
+
+        .twins { margin-top: 0.55rem; font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+        .twin {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 255, 255, 0.3);
+            text-underline-offset: 2px;
+            cursor: pointer;
+        }
+
+        .twin:hover, .twin:focus-visible { color: #db9d47; text-decoration-color: #db9d47; }
 
         .city-name { font-size: 1.15rem; font-weight: 600; }
         .city-meta { color: var(--muted); font-size: 0.75rem; margin-top: 0.35rem; line-height: 1.5; }
@@ -208,6 +246,43 @@
         .verdict li::before { content: '›'; position: absolute; left: 0; color: var(--muted); }
         .verdict b.a { color: var(--a); }
         .verdict b.b { color: var(--b); }
+        .verdict b.c { color: var(--c); }
+        .verdict b.d { color: var(--d); }
+
+        .seasons {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            display: grid;
+            gap: 0.7rem;
+        }
+
+        .season-row { display: grid; grid-template-columns: 9rem 1fr; gap: 0.75rem; align-items: center; }
+        .season-name { font-weight: 600; font-size: 0.9rem; }
+        .season-name small { display: block; font-weight: 400; color: var(--muted); font-size: 0.72rem; margin-top: 0.1rem; }
+        .season-strip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+        .season-cell {
+            height: 30px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: rgba(20, 16, 26, 0.85);
+            outline: 2px solid transparent;
+            outline-offset: -2px;
+        }
+
+        .season-cell.dim { color: rgba(255, 255, 255, 0.85); }
+        .season-cell.best { outline-color: white; }
+        .season-key { font-size: 0.72rem; color: var(--muted); }
+
+        @media (max-width: 700px) {
+            .season-row { grid-template-columns: 1fr; gap: 0.35rem; }
+            .season-cell { height: 26px; font-size: 0.6rem; }
+        }
 
         .section-title {
             font-size: 0.75rem;
@@ -239,6 +314,13 @@
         table.stats tr:last-child td { border-bottom: none; }
         table.stats td.val-a { color: var(--a); font-weight: 600; }
         table.stats td.val-b { color: var(--b); font-weight: 600; }
+        table.stats td.val-c { color: var(--c); font-weight: 600; }
+        table.stats td.val-d { color: var(--d); font-weight: 600; }
+        table.stats td.best::before { content: '\2605\00a0'; font-size: 0.75em; color: #db9d47; }
+        table.stats .diff .val-a { color: var(--a); }
+        table.stats .diff .val-b { color: var(--b); }
+        table.stats th.better-key { text-transform: none; letter-spacing: 0; font-size: 0.68rem; }
+        .stats-wrap { overflow-x: auto; border-radius: 14px; }
         table.stats td.diff { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
         table.stats td.na { color: rgba(255, 255, 255, 0.3); font-weight: 400; }
         .bar-cell { width: 34%; padding-right: 1rem !important; }
@@ -260,9 +342,21 @@
         .chart-title { font-size: 0.95rem; font-weight: 600; }
         .chart-note { font-size: 0.72rem; color: var(--muted); }
         .chart-container { position: relative; height: 230px; margin-top: 0.75rem; }
-        .chart-container canvas { width: 100%; height: 100%; display: block; }
+        .chart-container canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 
-        .legend { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; padding-bottom: 0.5rem; }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; padding-bottom: 0.5rem; }
         .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
         .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
@@ -348,7 +442,7 @@
 
         .rank-row {
             display: grid;
-            grid-template-columns: 2.6rem minmax(9rem, 1.1fr) minmax(4rem, 2fr) 3.4rem;
+            grid-template-columns: 2.6rem minmax(9rem, 1.1fr) minmax(4rem, 2fr) 3.4rem auto;
             align-items: center;
             gap: 0.75rem;
             padding: 0.55rem 0.9rem;
@@ -363,6 +457,29 @@
         .rank-row:hover { background: rgba(255, 255, 255, 0.12); transform: translateX(2px); }
         .rank-row.is-a { border-color: var(--a); }
         .rank-row.is-b { border-color: var(--b); }
+        .rank-row.is-c { border-color: var(--c); }
+        .rank-row.is-d { border-color: var(--d); }
+        .rank-row:focus-visible { outline: 2px solid #db9d47; outline-offset: 2px; }
+
+        .rank-slots { display: flex; gap: 0.25rem; }
+        .slot-btn {
+            width: 1.7rem;
+            height: 1.7rem;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .slot-btn:hover, .slot-btn:focus-visible { background: rgba(255, 255, 255, 0.18); color: white; }
+        .slot-btn.a.on { background: var(--a); border-color: var(--a); color: #2c2333; }
+        .slot-btn.b.on { background: var(--b); border-color: var(--b); color: #2c2333; }
+        .slot-btn.c.on { background: var(--c); border-color: var(--c); color: #2c2333; }
+        .slot-btn.d.on { background: var(--d); border-color: var(--d); color: #2c2333; }
 
         .rank-num { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
         .rank-city { font-weight: 600; font-size: 0.95rem; }
@@ -374,13 +491,15 @@
 
         @media (max-width: 700px) {
             .rank-row { grid-template-columns: 2rem 1fr 3.2rem; gap: 0.5rem; }
+            .rank-slots { grid-column: 2 / -1; }
+            .slot-btn { width: 1.5rem; height: 1.4rem; font-size: 0.66rem; }
             .rank-bar { display: none; }
         }
 
         @media (max-width: 700px) {
-            .pickers { grid-template-columns: 1fr; }
+            .pickers { grid-template-columns: 1fr !important; }
             .swap { width: 100%; height: auto; padding: 0.55rem; }
-            .headline { grid-template-columns: 1fr; }
+            .headline { grid-template-columns: 1fr !important; }
             table.stats th, table.stats td { padding: 0.5rem 0.4rem; font-size: 0.82rem; }
             .bar-cell { display: none; }
         }
@@ -422,9 +541,11 @@
             cursor: pointer;
         }
 
-        .map-dot:hover { stroke: white; stroke-width: 2; }
+        .map-dot:hover, .map-dot:focus-visible, .map-dot.tipped { stroke: white; stroke-width: 2; outline: none; }
         .map-dot.is-a { stroke: var(--a); stroke-width: 3; }
         .map-dot.is-b { stroke: var(--b); stroke-width: 3; }
+        .map-dot.is-c { stroke: var(--c); stroke-width: 3; }
+        .map-dot.is-d { stroke: var(--d); stroke-width: 3; }
 
         .map-legend {
             display: flex;
@@ -465,52 +586,33 @@
     <div class="container">
         <header>
             <h1>City Climate Comparison</h1>
-            <p class="subtitle">Head-to-head U.S. climate normals, 1991&ndash;2020 &middot; NOAA NCEI</p>
+            <p class="subtitle">Side-by-side U.S. climate normals, 1991&ndash;2020 &middot; NOAA NCEI</p>
         </header>
 
         <nav class="tabs">
-            <button class="tab active" id="tabCompare" type="button">Compare two cities</button>
+            <button class="tab active" id="tabCompare" type="button">Compare cities</button>
             <button class="tab" id="tabRank" type="button">BenFactor rankings</button>
         </nav>
 
         <div class="toolbar">
             <button class="btn" id="unitBtn">Switch to &deg;C / mm</button>
+            <button class="btn" id="addBtn">Add a city</button>
             <button class="btn" id="randomBtn">Random matchup</button>
             <button class="btn" id="shareBtn">Copy link</button>
         </div>
 
         <div id="viewCompare">
-        <div class="pickers">
-            <div class="picker a">
-                <label for="cityA">City A</label>
-                <div class="combo">
-                    <input type="text" id="cityA" class="combo-input" role="combobox" autocomplete="off"
-                           spellcheck="false" aria-autocomplete="list" aria-expanded="false"
-                           aria-controls="listA" placeholder="Type a city…">
-                    <ul class="combo-list" id="listA" role="listbox" aria-label="City A results" hidden></ul>
-                </div>
-            </div>
-            <button class="btn swap" id="swapBtn" title="Swap cities">&#8646;</button>
-            <div class="picker b">
-                <label for="cityB">City B</label>
-                <div class="combo">
-                    <input type="text" id="cityB" class="combo-input" role="combobox" autocomplete="off"
-                           spellcheck="false" aria-autocomplete="list" aria-expanded="false"
-                           aria-controls="listB" placeholder="Type a city…">
-                    <ul class="combo-list" id="listB" role="listbox" aria-label="City B results" hidden></ul>
-                </div>
-            </div>
-        </div>
+        <div class="pickers" id="pickers"></div>
 
-        <div class="headline">
-            <div class="city-card a" id="cardA"></div>
-            <div class="city-card b" id="cardB"></div>
-        </div>
+        <div class="headline" id="headline"></div>
 
-        <div class="verdict" id="verdict"></div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+
+        <div class="section-title">Best months to be outside</div>
+        <div class="seasons" id="seasons"></div>
 
         <div class="section-title">Year-round numbers</div>
-        <table class="stats" id="statsTable"></table>
+        <div class="stats-wrap"><table class="stats" id="statsTable"></table></div>
 
         <div class="section-title">Month by month</div>
         <div class="charts" id="charts"></div>
@@ -520,7 +622,7 @@
             <section class="map-card">
                 <div class="map-head">
                     <div class="map-title">BenFactor across the country</div>
-                    <div class="map-note">Click a station to put it in the comparison</div>
+                    <div class="map-note" id="mapHint">Click a station to make it city A &middot; shift-click for city B</div>
                 </div>
                 <div class="map-wrap" id="mapWrap">
                     <svg id="usMap" viewBox="52 43 844 522" role="img"
@@ -739,6 +841,10 @@
         const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const COLOR_A = '#7cb0ff';
         const COLOR_B = '#ffa45c';
+        // Up to four cities can be compared; each slot keeps its letter and color.
+        const LETTERS = ['a', 'b', 'c', 'd'];
+        const SLOT_COLORS = [COLOR_A, COLOR_B, '#7fd98a', '#e58fd9'];
+        const MAX_CITIES = 4;
         const cities = CLIMATE_DATA.cities;
 
         // ---- units -------------------------------------------------------
@@ -780,6 +886,12 @@
             const n = u.conv(v).toFixed(u.dec);
             return withSuffix === false ? n : n + u.suffix;
         }
+        // Fixed thresholds in labels (90°F days, 0.10" of rain) follow the unit toggle.
+        function tempLabel(f) {
+            if (!metric) return f + '°F';
+            return Math.round((f - 32) / 1.8).toString().replace('-', '\u2212') + '°C';
+        }
+        function rainLabel() { return metric ? '2.5 mm' : '0.10"'; }
         function convSeries(kind, arr) {
             return arr ? arr.map(v => conv(kind, v)) : null;
         }
@@ -885,13 +997,98 @@
             return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
         }
 
+        // ---- feels-like temperatures --------------------------------------
+        // NWS heat index (Rothfusz regression with its two adjustments), fed the
+        // month's average high and the month's average dew point. The dew point is
+        // a whole-day mean, so this is an estimate of a typical afternoon.
+        function rhFrom(tempF, dewF) {
+            const t = (tempF - 32) / 1.8, d = (dewF - 32) / 1.8;
+            return Math.min(100, 100 * Math.exp(17.625 * d / (243.04 + d)) / Math.exp(17.625 * t / (243.04 + t)));
+        }
+        function heatIndexF(T, dewF) {
+            if (T < 80) return T;
+            const R = rhFrom(T, dewF);
+            let hi = 0.5 * (T + 61 + (T - 68) * 1.2 + R * 0.094);
+            if ((hi + T) / 2 < 80) return Math.max(T, hi);
+            hi = -42.379 + 2.04901523 * T + 10.14333127 * R - 0.22475541 * T * R -
+                0.00683783 * T * T - 0.05481717 * R * R + 0.00122874 * T * T * R +
+                0.00085282 * T * R * R - 0.00000199 * T * T * R * R;
+            if (R < 13 && T <= 112) hi -= ((13 - R) / 4) * Math.sqrt((17 - Math.abs(T - 95)) / 17);
+            else if (R > 85 && T <= 87) hi += ((R - 85) / 10) * ((87 - T) / 5);
+            return hi;
+        }
+        // NWS wind chill, fed the month's average low and its average wind speed.
+        function windChillF(T, mph) {
+            if (T > 50 || mph < 3) return T;
+            const v = Math.pow(mph, 0.16);
+            return Math.min(T, 35.74 + 0.6215 * T - 35.75 * v + 0.4275 * T * v);
+        }
+        function heatIndexSeries(c) {
+            if (!c.dp) return null;
+            return c.x.map((t, i) => t === null || !Number.isFinite(c.dp[i]) ? null : heatIndexF(t, c.dp[i]));
+        }
+        function windChillSeries(c) {
+            if (!c.wi) return null;
+            return c.m.map((t, i) => t === null || !Number.isFinite(c.wi[i]) ? null : windChillF(t, c.wi[i]));
+        }
+        function seriesMax(arr) {
+            const v = arr ? arr.filter(Number.isFinite) : [];
+            return v.length ? Math.max.apply(null, v) : null;
+        }
+        function seriesMin(arr) {
+            const v = arr ? arr.filter(Number.isFinite) : [];
+            return v.length ? Math.min.apply(null, v) : null;
+        }
+
+        // ---- climate twins -------------------------------------------------
+        // Root-mean-square gap between two cities' monthly highs, lows, rain, dew
+        // point and cloud cover, each scaled to roughly a degree's worth of
+        // difference: an inch of rain counts like 4°F, ten points of cloud like 4°F.
+        const TWIN_PARTS = [['x', 1], ['m', 1], ['p', 4], ['cl', 0.4], ['dp', 0.7]];
+        function climateDistance(a, b) {
+            let sum = 0, n = 0;
+            TWIN_PARTS.forEach(part => {
+                const ka = a[part[0]], kb = b[part[0]];
+                if (!ka || !kb) return;
+                for (let i = 0; i < 12; i++) {
+                    if (!Number.isFinite(ka[i]) || !Number.isFinite(kb[i])) continue;
+                    const d = (ka[i] - kb[i]) * part[1];
+                    sum += d * d;
+                    n++;
+                }
+            });
+            return n ? Math.sqrt(sum / n) : Infinity;
+        }
+        const twinCache = {};
+        // The closest cities on other stations, one city per station.
+        function twinsOf(i) {
+            if (!twinCache[i]) {
+                const c = cities[i];
+                const seen = {};
+                seen[c.id] = true;
+                twinCache[i] = cities
+                    .map((o, j) => ({ i: j, d: climateDistance(c, o) }))
+                    .sort((x, y) => x.d - y.d)
+                    .filter(r => {
+                        const id = cities[r.i].id;
+                        if (seen[id]) return false;
+                        seen[id] = true;
+                        return true;
+                    })
+                    .slice(0, 8);
+            }
+            return twinCache[i];
+        }
+
         // ---- head-to-head rows -------------------------------------------
+        // `better` says which direction wins ('high' or 'low'); rows that are a
+        // matter of taste (how warm, how wet) have none and are never starred.
         const ROWS = [
-            { label: 'BenFactor (100 = perfect)', kind: 'score', get: c => benFactor(c) },
-            { label: '\u2014 temperature part (weight 6)', kind: 'score', get: c => benComponent(c, 'temp') },
-            { label: '\u2014 overnight low part (weight 0.5)', kind: 'score', get: c => benComponent(c, 'low') },
-            { label: '\u2014 dew point part (weight 1)', kind: 'score', get: c => benComponent(c, 'dewPoint') },
-            { label: '\u2014 cloud part (weight 1)', kind: 'score', get: c => benComponent(c, 'cloud') },
+            { label: 'BenFactor (100 = perfect)', kind: 'score', better: 'high', get: c => benFactor(c) },
+            { label: '\u2014 temperature part (weight 6)', kind: 'score', better: 'high', get: c => benComponent(c, 'temp') },
+            { label: '\u2014 overnight low part (weight 0.5)', kind: 'score', better: 'high', get: c => benComponent(c, 'low') },
+            { label: '\u2014 dew point part (weight 1)', kind: 'score', better: 'high', get: c => benComponent(c, 'dewPoint') },
+            { label: '\u2014 cloud part (weight 1)', kind: 'score', better: 'high', get: c => benComponent(c, 'cloud') },
             { label: 'Average annual temperature', kind: 'temp', get: c => c.a.tavg },
             { label: 'Average January temperature', kind: 'temp', get: c => c.t[0] },
             { label: 'Average August temperature', kind: 'temp', get: c => c.t[7] },
@@ -899,25 +1096,29 @@
             { label: 'Average daily low (year)', kind: 'temp', get: c => c.a.tmin },
             { label: 'Warmest month average', kind: 'temp', get: c => Math.max.apply(null, c.t) },
             { label: 'Coldest month average', kind: 'temp', get: c => Math.min.apply(null, c.t) },
+            { label: () => 'Hottest month feels like (heat index, est.)', kind: 'temp', get: c => seriesMax(heatIndexSeries(c)) },
+            { label: () => 'Coldest month feels like (wind chill, est.)', kind: 'temp', get: c => seriesMin(windChillSeries(c)) },
             { label: 'Annual precipitation', kind: 'precip', get: c => c.a.prcp },
-            { label: 'Days with 0.10" or more', kind: 'days', get: c => c.a.wetdays, suffix: ' days' },
+            { label: () => 'Days with ' + rainLabel() + ' or more', kind: 'days', better: 'low', get: c => c.a.wetdays, suffix: ' days' },
             { label: 'Annual snowfall', kind: 'snow', get: c => total(c.sn) },
-            { label: 'Days reaching 90°F', kind: 'days', get: c => c.a.hot90, suffix: ' days' },
-            { label: 'Days reaching 100°F', kind: 'days', get: c => c.a.hot100, suffix: ' days' },
-            { label: 'Days dropping to 32°F', kind: 'days', get: c => c.a.freeze, suffix: ' days' },
-            { label: 'Days dropping to 0°F', kind: 'days', get: c => c.a.zero, suffix: ' days' },
+            { label: () => 'Days reaching ' + tempLabel(90), kind: 'days', better: 'low', get: c => c.a.hot90, suffix: ' days' },
+            { label: () => 'Days reaching ' + tempLabel(100), kind: 'days', better: 'low', get: c => c.a.hot100, suffix: ' days' },
+            { label: () => 'Days dropping to ' + tempLabel(32), kind: 'days', better: 'low', get: c => c.a.freeze, suffix: ' days' },
+            { label: () => 'Days dropping to ' + tempLabel(0), kind: 'days', better: 'low', get: c => c.a.zero, suffix: ' days' },
             { label: 'Average dew point (year)', kind: 'temp', get: c => weightedMean(c.dp) },
-            { label: 'Average July dew point', kind: 'temp', get: c => c.dp ? c.dp[6] : null },
+            { label: 'Average July dew point', kind: 'temp', better: 'low', get: c => c.dp ? c.dp[6] : null },
             { label: 'Average relative humidity', kind: 'percent', get: c => weightedMean(c.rh) },
-            { label: 'Average cloud cover', kind: 'percent', get: c => weightedMean(c.cl) },
+            { label: 'Average cloud cover', kind: 'percent', better: 'low', get: c => weightedMean(c.cl) },
             { label: 'Average wind speed', kind: 'wind', get: c => weightedMean(c.wi) },
-            { label: 'Heating degree days', kind: 'degreeDays', get: c => c.a.hdd },
-            { label: 'Cooling degree days', kind: 'degreeDays', get: c => c.a.cdd }
+            { label: 'Heating degree days', kind: 'degreeDays', better: 'low', get: c => c.a.hdd },
+            { label: 'Cooling degree days', kind: 'degreeDays', better: 'low', get: c => c.a.cdd }
         ];
+        function rowLabel(row) { return typeof row.label === 'function' ? row.label() : row.label; }
 
         // ---- element refs -------------------------------------------------
-        const cardA = document.getElementById('cardA');
-        const cardB = document.getElementById('cardB');
+        const pickersEl = document.getElementById('pickers');
+        const headlineEl = document.getElementById('headline');
+        const seasonsEl = document.getElementById('seasons');
         const verdictEl = document.getElementById('verdict');
         const statsTable = document.getElementById('statsTable');
         const chartsEl = document.getElementById('charts');
@@ -1071,142 +1272,273 @@
         function disp(c) { return c.label || c.n; }
 
         // ---- rendering ----------------------------------------------------
-        function cityCard(c) {
+        // `sel` is the current selection: one { c: city, i: index, k: slot, L: letter } per slot.
+        function nameOf(e) { return '<b class="' + e.L + '">' + escapeHtml(disp(e.c)) + '</b>'; }
+        function cityCard(e) {
+            const c = e.c;
             const elev = metric ? Math.round(c.el / 3.28084).toLocaleString() + ' m'
                 : Math.round(c.el).toLocaleString() + ' ft';
             const rank = rankOf(c);
             const benLine = rank
                 ? '<br>BenFactor ' + benFactor(c).toFixed(1) + ' &middot; #' + rank + ' of ' + cities.length
                 : '';
-            return '<div class="city-name">' + c.n + ', ' + c.s + '</div>' +
-                '<div class="city-meta">' + c.st + ', ' + c.sst + ' &middot; ' + c.id + '<br>' +
+            const chosen = {};
+            currentSelection().forEach(x => { chosen[x.i] = true; });
+            const twins = twinsOf(e.i).filter(t => !chosen[t.i]).slice(0, 4);
+            const full = slots.length >= MAX_CITIES;
+            const target = full ? (e.k === slots.length - 1 ? slots.length - 2 : slots.length - 1) : -1;
+            const how = full ? 'Replace city ' + LETTERS[target].toUpperCase() + ' with ' : 'Add to the comparison: ';
+            const twinHtml = twins.length
+                ? '<div class="twins">Similar climates: ' + twins.map(t =>
+                    '<button type="button" class="twin" data-i="' + t.i + '" data-target="' + target + '" title="' +
+                    escapeHtml(how + labelFor(cities[t.i])) + '">' + escapeHtml(labelFor(cities[t.i])) +
+                    '</button>').join(', ') + '</div>'
+                : '';
+            return '<div class="city-name">' + escapeHtml(c.n + ', ' + c.s) + '</div>' +
+                '<div class="city-meta">' + escapeHtml(c.st + ', ' + c.sst) + ' &middot; ' + c.id + '<br>' +
                 elev + ' elevation &middot; ' + c.la.toFixed(2) + '°, ' + c.lo.toFixed(2) + '° &middot; ' +
-                c.km.toFixed(0) + ' km from downtown' + benLine + '</div>';
+                c.km.toFixed(0) + ' km from downtown' + benLine + '</div>' + twinHtml;
         }
-
+        function renderHeadline(sel) {
+            headlineEl.style.gridTemplateColumns = 'repeat(' + sel.length + ', minmax(0, 1fr))';
+            headlineEl.innerHTML = sel.map(e =>
+                '<div class="city-card ' + e.L + '">' + cityCard(e) + '</div>').join('');
+        }
         function signed(kind, delta) {
             const u = unit(kind);
             const v = u.conv(delta);
-            return (v > 0 ? '+' : '') + v.toFixed(u.dec) + u.suffix;
+            return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(u.dec) + u.suffix;
         }
-
-        function renderStats(a, b) {
-            let html = '<tr><th>Statistic</th><th>' + disp(a) + '</th><th>' + disp(b) +
-                '</th><th class="bar-cell"></th><th>' + disp(a) + ' \u2212 ' + disp(b) + '</th></tr>';
+        function has(v) { return v !== null && v !== undefined; }
+        // Slots holding the best value of a row, compared as displayed so that
+        // values which print the same count as a tie. Empty when nothing stands out.
+        function bestSlots(row, vals) {
+            if (!row.better) return [];
+            const shown = vals.map(v => has(v) ? +conv(row.kind, v).toFixed(unit(row.kind).dec) : null);
+            const live = shown.filter(v => v !== null);
+            if (live.length < 2) return [];
+            const top = row.better === 'high' ? Math.max.apply(null, live) : Math.min.apply(null, live);
+            if (live.every(v => v === top)) return [];
+            return shown.map((v, k) => v === top ? k : -1).filter(k => k >= 0);
+        }
+        function renderStats(sel) {
+            const pair = sel.length === 2;
+            let html = '<caption class="sr-only">Year-round climate statistics. A star marks the better value where one direction is clearly better.</caption>' +
+                '<tr><th>Statistic <span class="better-key">&middot; &#9733; = better</span></th>' +
+                sel.map(e => '<th>' + escapeHtml(disp(e.c)) + '</th>').join('');
+            if (pair) {
+                html += '<th class="bar-cell"></th><th>' + escapeHtml(disp(sel[0].c)) + ' \u2212 ' +
+                    escapeHtml(disp(sel[1].c)) + '</th>';
+            }
+            html += '</tr>';
             ROWS.forEach(row => {
-                const va = row.get(a), vb = row.get(b);
+                const vals = sel.map(e => row.get(e.c));
                 const kind = row.kind;
                 const suffix = row.suffix || '';
-                const cellA = va === null || va === undefined
-                    ? '<td class="na">—</td>'
-                    : '<td class="val-a">' + fmt(kind, va) + suffix + '</td>';
-                const cellB = vb === null || vb === undefined
-                    ? '<td class="na">—</td>'
-                    : '<td class="val-b">' + fmt(kind, vb) + suffix + '</td>';
-                let bar = '<td class="bar-cell"></td>';
-                let gap = '<td class="diff">—</td>';
-                if (va !== null && va !== undefined && vb !== null && vb !== undefined) {
-                    const base = Math.min(0, va, vb);
-                    const sa = va - base, sb = vb - base;
-                    const span = Math.max(sa, sb) || 1;
-                    bar = '<td class="bar-cell"><div class="minibar">' +
-                        '<span class="sa" style="width:' + (sa / span * 50) + '%"></span>' +
-                        '<span style="width:' + (50 - sa / span * 50) + '%"></span>' +
-                        '<span style="width:' + (50 - sb / span * 50) + '%"></span>' +
-                        '<span class="sb" style="width:' + (sb / span * 50) + '%"></span>' +
-                        '</div></td>';
-                    const deltaKind = kind === 'temp' ? 'tempDelta' : kind;
-                    const d = va - vb;
-                    const cls = Math.abs(d) < 1e-9 ? '' : (d > 0 ? 'val-a' : 'val-b');
-                    gap = '<td class="diff"><span class="' + cls + '">' + signed(deltaKind, d) + suffix + '</span></td>';
+                const best = bestSlots(row, vals);
+                let tr = '<tr><td>' + rowLabel(row) + '</td>';
+                vals.forEach((v, k) => {
+                    tr += has(v)
+                        ? '<td class="val-' + sel[k].L + (best.indexOf(k) >= 0 ? ' best' : '') + '">' +
+                            fmt(kind, v) + suffix + '</td>'
+                        : '<td class="na">—</td>';
+                });
+                if (pair) {
+                    const va = vals[0], vb = vals[1];
+                    let bar = '<td class="bar-cell"></td>';
+                    let gap = '<td class="diff">—</td>';
+                    if (has(va) && has(vb)) {
+                        const base = Math.min(0, va, vb);
+                        const sa = va - base, sb = vb - base;
+                        const span = Math.max(sa, sb) || 1;
+                        bar = '<td class="bar-cell"><div class="minibar">' +
+                            '<span class="sa" style="width:' + (sa / span * 50) + '%"></span>' +
+                            '<span style="width:' + (50 - sa / span * 50) + '%"></span>' +
+                            '<span style="width:' + (50 - sb / span * 50) + '%"></span>' +
+                            '<span class="sb" style="width:' + (sb / span * 50) + '%"></span>' +
+                            '</div></td>';
+                        const deltaKind = kind === 'temp' ? 'tempDelta' : kind;
+                        // Colored by the city that comes out ahead; plain when it is a
+                        // matter of taste or a tie.
+                        const cls = best.length === 1 ? 'val-' + sel[best[0]].L : '';
+                        gap = '<td class="diff"><span class="' + cls + '">' + signed(deltaKind, va - vb) + suffix + '</span></td>';
+                    }
+                    tr += bar + gap;
                 }
-                html += '<tr><td>' + row.label + '</td>' + cellA + cellB + bar + gap + '</tr>';
+                html += tr + '</tr>';
             });
             statsTable.innerHTML = html;
         }
-
-        function nameA(a) { return '<b class="a">' + disp(a) + '</b>'; }
-        function nameB(b) { return '<b class="b">' + disp(b) + '</b>'; }
-
-        function renderVerdict(a, b) {
+        // Two values that print the same are a tie.
+        function sameShown(kind, x, y) { return fmt(kind, x) === fmt(kind, y); }
+        function renderPairVerdict(ea, eb) {
+            const a = ea.c, b = eb.c;
+            const A = nameOf(ea), B = nameOf(eb);
             const lines = [];
             const dT = a.a.tavg - b.a.tavg;
             if (Math.abs(dT) < 0.6) {
-                lines.push(nameA(a) + ' and ' + nameB(b) + ' average within ' + fmt('tempDelta', Math.abs(dT)) +
+                lines.push(A + ' and ' + B + ' average within ' + fmt('tempDelta', Math.abs(dT)) +
                     ' of each other over the year.');
             } else {
-                const warm = dT > 0 ? a : b, cool = dT > 0 ? b : a;
-                lines.push('<b class="' + (dT > 0 ? 'a' : 'b') + '">' + disp(warm) + '</b> is ' +
-                    fmt('tempDelta', Math.abs(dT)) + ' warmer than ' +
-                    '<b class="' + (dT > 0 ? 'b' : 'a') + '">' + disp(cool) + '</b> on an average day.');
+                lines.push((dT > 0 ? A : B) + ' is ' + fmt('tempDelta', Math.abs(dT)) + ' warmer than ' +
+                    (dT > 0 ? B : A) + ' on an average day.');
             }
-
             const ba = benFactor(a), bb = benFactor(b);
             if (ba !== null && bb !== null) {
-                const nicer = ba > bb ? a : b;
-                lines.push('BenFactor: ' + nameA(a) + ' ' + ba.toFixed(1) + ', ' + nameB(b) + ' ' +
-                    bb.toFixed(1) + ' \u2014 ' + (nicer === a ? nameA(a) : nameB(b)) +
-                    ' scores higher on the available comfort measures' +
-                    (rankOf(nicer) ? ' (#' + rankOf(nicer) + ' of ' + cities.length + ' cities)' : '') + '.');
+                let tail;
+                if (ba.toFixed(1) === bb.toFixed(1)) {
+                    tail = ' \u2014 a dead heat on the comfort measures.';
+                } else {
+                    const nicer = ba > bb ? ea : eb;
+                    tail = ' \u2014 ' + nameOf(nicer) + ' scores higher on the available comfort measures' +
+                        (rankOf(nicer.c) ? ' (#' + rankOf(nicer.c) + ' of ' + cities.length + ' cities)' : '') + '.';
+                }
+                lines.push('BenFactor: ' + A + ' ' + ba.toFixed(1) + ', ' + B + ' ' + bb.toFixed(1) + tail);
             }
-
             const dJan = a.t[0] - b.t[0], dAug = a.t[7] - b.t[7];
-            lines.push('January: ' + nameA(a) + ' ' + fmt('temp', a.t[0]) + ' vs ' + nameB(b) + ' ' +
+            lines.push('January: ' + A + ' ' + fmt('temp', a.t[0]) + ' vs ' + B + ' ' +
                 fmt('temp', b.t[0]) + ' (' + fmt('tempDelta', Math.abs(dJan)) + ' apart). ' +
                 'August: ' + fmt('temp', a.t[7]) + ' vs ' + fmt('temp', b.t[7]) +
                 ' (' + fmt('tempDelta', Math.abs(dAug)) + ' apart).');
-
             const swingA = Math.max.apply(null, a.t) - Math.min.apply(null, a.t);
             const swingB = Math.max.apply(null, b.t) - Math.min.apply(null, b.t);
-            const steadier = swingA < swingB ? a : b;
-            lines.push('Seasonal swing from coldest to warmest month: ' + nameA(a) + ' ' +
-                fmt('tempDelta', swingA) + ', ' + nameB(b) + ' ' + fmt('tempDelta', swingB) +
-                ' — ' + (steadier === a ? nameA(a) : nameB(b)) + ' is the steadier of the two.');
-
+            lines.push('Seasonal swing from coldest to warmest month: ' + A + ' ' +
+                fmt('tempDelta', swingA) + ', ' + B + ' ' + fmt('tempDelta', swingB) + ' — ' +
+                (sameShown('tempDelta', swingA, swingB)
+                    ? 'equally steady.'
+                    : (swingA < swingB ? A : B) + ' is the steadier of the two.'));
             const pA = a.a.prcp, pB = b.a.prcp;
             if (pA !== null && pB !== null) {
-                const wetter = pA > pB ? a : b, drier = pA > pB ? b : a;
-                const ratio = Math.max(pA, pB) / Math.max(Math.min(pA, pB), 0.01);
-                lines.push((wetter === a ? nameA(a) : nameB(b)) + ' collects ' + fmt('precip', Math.max(pA, pB)) +
-                    ' of precipitation a year, ' + ratio.toFixed(1) + '× what ' +
-                    (drier === a ? nameA(a) : nameB(b)) + ' gets (' + fmt('precip', Math.min(pA, pB)) + ').');
+                if (sameShown('precip', pA, pB)) {
+                    lines.push(A + ' and ' + B + ' both collect ' + fmt('precip', pA) + ' of precipitation a year.');
+                } else {
+                    const ratio = Math.max(pA, pB) / Math.max(Math.min(pA, pB), 0.01);
+                    lines.push((pA > pB ? A : B) + ' collects ' + fmt('precip', Math.max(pA, pB)) +
+                        ' of precipitation a year, ' + ratio.toFixed(1) + '× what ' +
+                        (pA > pB ? B : A) + ' gets (' + fmt('precip', Math.min(pA, pB)) + ').');
+                }
             }
-
             const sA = total(a.sn), sB = total(b.sn);
             if (sA !== null && sB !== null && (sA > 0.05 || sB > 0.05)) {
-                lines.push('Snow: ' + nameA(a) + ' ' + fmt('snow', sA) + ' a year, ' + nameB(b) + ' ' +
-                    fmt('snow', sB) + '.');
+                lines.push('Snow: ' + A + ' ' + fmt('snow', sA) + ' a year, ' + B + ' ' + fmt('snow', sB) + '.');
             }
-
             if (a.dp && b.dp) {
                 const dpA = a.dp[6], dpB = b.dp[6];
-                const muggier = dpA > dpB ? a : b;
-                lines.push('July mugginess: dew point ' + fmt('temp', dpA) + ' in ' + nameA(a) + ' vs ' +
-                    fmt('temp', dpB) + ' in ' + nameB(b) + ' — ' +
-                    (muggier === a ? nameA(a) : nameB(b)) + ' feels stickier.');
+                lines.push('July mugginess: dew point ' + fmt('temp', dpA) + ' in ' + A + ' vs ' +
+                    fmt('temp', dpB) + ' in ' + B + ' — ' +
+                    (sameShown('temp', dpA, dpB) ? 'equally sticky.' : (dpA > dpB ? A : B) + ' feels stickier.'));
             }
-
+            const hiA = seriesMax(heatIndexSeries(a)), hiB = seriesMax(heatIndexSeries(b));
+            const wcA = seriesMin(windChillSeries(a)), wcB = seriesMin(windChillSeries(b));
+            if (hiA !== null && hiB !== null && wcA !== null && wcB !== null) {
+                lines.push('Feels like, on average: the hottest month\u2019s afternoons ' + fmt('temp', hiA) + ' in ' + A +
+                    ' vs ' + fmt('temp', hiB) + ' in ' + B + '; the coldest month\u2019s mornings ' +
+                    fmt('temp', wcA) + ' vs ' + fmt('temp', wcB) + '.');
+            }
             const hotA = a.a.hot90, hotB = b.a.hot90, frA = a.a.freeze, frB = b.a.freeze;
             if (hotA !== null && hotB !== null && frA !== null && frB !== null) {
-                lines.push('Extremes: ' + nameA(a) + ' sees ' + hotA.toFixed(0) + ' days at 90°F+ and ' +
-                    frA.toFixed(0) + ' freezing nights; ' + nameB(b) + ' sees ' + hotB.toFixed(0) + ' and ' +
+                lines.push('Extremes: ' + A + ' sees ' + hotA.toFixed(0) + ' days at ' + tempLabel(90) + '+ and ' +
+                    frA.toFixed(0) + ' freezing nights; ' + B + ' sees ' + hotB.toFixed(0) + ' and ' +
                     frB.toFixed(0) + '.');
             }
-
+            return lines;
+        }
+        // With three or four cities, name the leader and the trailer on each measure.
+        function renderGroupVerdict(sel) {
+            const lines = [];
+            function ends(get, kind) {
+                const vals = sel.map(e => ({ e: e, v: get(e.c) })).filter(r => has(r.v));
+                if (vals.length < 2) return null;
+                vals.sort((x, y) => y.v - x.v);
+                const hi = vals[0], lo = vals[vals.length - 1];
+                if (sameShown(kind, hi.v, lo.v)) return null;
+                const tiedHi = vals.filter(r => sameShown(kind, r.v, hi.v));
+                const tiedLo = vals.filter(r => sameShown(kind, r.v, lo.v));
+                const names = list => list.map(r => nameOf(r.e)).join(' and ');
+                return { hi: names(tiedHi) + ' (' + fmt(kind, hi.v) + ')', lo: names(tiedLo) + ' (' + fmt(kind, lo.v) + ')' };
+            }
+            let r = ends(c => c.a.tavg, 'temp');
+            if (r) lines.push('Warmest on an average day: ' + r.hi + '; coolest: ' + r.lo + '.');
+            r = ends(c => benFactor(c), 'score');
+            if (r) lines.push('Highest BenFactor: ' + r.hi + '; lowest: ' + r.lo + '.');
+            r = ends(c => Math.max.apply(null, c.t) - Math.min.apply(null, c.t), 'tempDelta');
+            if (r) lines.push('Steadiest through the seasons: ' + r.lo + '; biggest swing: ' + r.hi + '.');
+            r = ends(c => c.a.prcp, 'precip');
+            if (r) lines.push('Wettest: ' + r.hi + ' of precipitation a year; driest: ' + r.lo + '.');
+            if (sel.some(e => (total(e.c.sn) || 0) > 0.05)) {
+                r = ends(c => total(c.sn), 'snow');
+                if (r) lines.push('Snowiest: ' + r.hi + '; least snow: ' + r.lo + '.');
+            }
+            r = ends(c => c.dp ? c.dp[6] : null, 'temp');
+            if (r) lines.push('Muggiest July (dew point): ' + r.hi + '; least sticky: ' + r.lo + '.');
+            r = ends(c => c.a.hot90, 'days');
+            if (r) lines.push('Most days at ' + tempLabel(90) + '+: ' + r.hi + '; fewest: ' + r.lo + '.');
+            r = ends(c => c.a.freeze, 'days');
+            if (r) lines.push('Most freezing nights: ' + r.hi + '; fewest: ' + r.lo + '.');
+            return lines;
+        }
+        function renderVerdict(sel) {
+            const lines = sel.length === 2 ? renderPairVerdict(sel[0], sel[1]) : renderGroupVerdict(sel);
             verdictEl.innerHTML = '<ul><li>' + lines.join('</li><li>') + '</li></ul>';
         }
-
-        function renderProvenance(a, b) {
-            const parts = [a, b].map(c => {
-                let s = c.n + ', ' + c.s + ': ' + c.st + ' (' + c.id + ')';
-                if (c.ss) s += ', snowfall from ' + c.ss.name + ' ' + c.ss.km.toFixed(0) + ' km away';
-                if (!c.dp) s += ', which has no published hourly normals, so dew point and wind ' +
-                    'are unavailable';
+        // ---- best months strip -------------------------------------------
+        const SEASON_LOW = 50, SEASON_HIGH = 100, GREAT_MONTH = 92;
+        // "Apr–Jun, Sep–Oct", wrapping across the new year ("Nov–Feb").
+        function monthRanges(flags) {
+            if (flags.every(Boolean)) return 'year-round';
+            const start = flags.findIndex(f => !f); // begin the walk on a month that is out
+            const runs = [];
+            let run = null;
+            for (let n = 1; n <= 12; n++) {
+                const i = (start + n) % 12;
+                if (flags[i]) {
+                    if (!run) run = [i, i]; else run[1] = i;
+                } else if (run) {
+                    runs.push(run);
+                    run = null;
+                }
+            }
+            if (run) runs.push(run);
+            runs.sort((x, y) => x[0] - y[0]);
+            return runs.map(r => r[0] === r[1] ? MONTHS[r[0]] : MONTHS[r[0]] + '\u2013' + MONTHS[r[1]]).join(', ');
+        }
+        function renderSeasons(sel) {
+            seasonsEl.innerHTML = sel.map(e => {
+                const months = benMonths(e.c);
+                const flags = months.map(v => v !== null && v >= GREAT_MONTH);
+                let summary;
+                if (flags.some(Boolean)) {
+                    summary = 'Best: ' + monthRanges(flags);
+                } else {
+                    const top = months.reduce((b, v, i) => v !== null && (b < 0 || v > months[b]) ? i : b, -1);
+                    summary = top < 0 ? 'No monthly scores' : 'Closest: ' + MONTHS[top] + ' (' + months[top].toFixed(0) + ')';
+                }
+                const cells = months.map((v, i) => {
+                    if (v === null) return '<span class="season-cell dim" style="background:rgba(255,255,255,0.08)">' + MONTHS[i] + '</span>';
+                    const t = (v - SEASON_LOW) / (SEASON_HIGH - SEASON_LOW);
+                    return '<span class="season-cell' + (t < 0.55 ? ' dim' : '') + (flags[i] ? ' best' : '') +
+                        '" style="background:' + rampCss(t) + '" title="' + MONTHS[i] + ': BenFactor ' + v.toFixed(1) +
+                        '" aria-label="' + MONTHS[i] + ' ' + v.toFixed(0) + '">' + MONTHS[i] + '</span>';
+                }).join('');
+                return '<div class="season-row"><div class="season-name"><span style="color:' + SLOT_COLORS[e.k] + '">' +
+                    escapeHtml(disp(e.c)) + '</span><small>' + summary + '</small></div>' +
+                    '<div class="season-strip" role="img" aria-label="' + escapeHtml(disp(e.c)) + ' monthly BenFactor">' +
+                    cells + '</div></div>';
+            }).join('') +
+                '<div class="season-key">Each month is colored by its BenFactor, from deep violet at ' + SEASON_LOW +
+                ' or below to bright yellow at ' + SEASON_HIGH + '. Outlined months score ' + GREAT_MONTH + ' or more.</div>';
+        }
+        function renderProvenance(sel) {
+            const parts = sel.map(e => {
+                const c = e.c;
+                let s = escapeHtml(c.n + ', ' + c.s + ': ' + c.st) + ' (' + c.id + ')';
+                if (c.ss) s += ', snowfall from ' + escapeHtml(c.ss.name) + ' ' + c.ss.km.toFixed(0) + ' km away';
+                if (!c.dp) s += ', which has no published hourly normals, so dew point, wind and the ' +
+                    'feels-like estimates are unavailable';
                 return s;
             });
             provenanceEl.innerHTML = '<strong>Stations:</strong> ' + parts.join('. ') + '.';
         }
-
         // ---- chart engine -------------------------------------------------
         const charts = [];
 
@@ -1331,49 +1663,83 @@
             chart.geom = { pad: pad, cw: cw, ch: ch, xAt: xAt, yScale: yScale };
         }
 
+        // Mouse hover and touch both drive the tooltip through pointer events. A
+        // touch shows the month under the finger and keeps it until the next tap
+        // elsewhere; the canvas only claims horizontal drags, so pages still scroll.
+        let touchedChart = null;
         function attachHover(chart) {
             const canvas = chart.canvas;
             const tip = chart.tooltip;
-            canvas.addEventListener('mousemove', e => {
+            function show(e) {
                 const rect = canvas.getBoundingClientRect();
                 if (!chart.geom) return;
                 const x = e.clientX - rect.left;
                 const i = Math.floor((x - chart.geom.pad.left) / (chart.geom.cw / 12));
                 if (i < 0 || i > 11) { hide(); return; }
-                chart.hoverIndex = i;
-                drawChart(chart);
+                if (chart.hoverIndex !== i) {
+                    chart.hoverIndex = i;
+                    drawChart(chart);
+                }
                 const rows = chart.series.map(s => {
                     const v = s.raw[i];
-                    return '<span style="color:' + s.color + '">●</span> ' + s.label + ': ' +
+                    return '<span style="color:' + s.color + '">●</span> ' + escapeHtml(s.label) + ': ' +
                         (v === null || v === undefined ? '—' : fmt(chart.kind, v) + (chart.suffix || ''));
                 }).join('<br>');
                 tip.innerHTML = '<div class="t-month">' + MONTHS[i] + '</div>' + rows;
                 tip.classList.add('show');
-                const tw = tip.offsetWidth;
+                const tw = tip.offsetWidth, th = tip.offsetHeight;
                 let left = chart.geom.xAt(i) + 12;
                 if (left + tw > rect.width) left = chart.geom.xAt(i) - tw - 12;
                 tip.style.left = Math.max(4, left) + 'px';
-                tip.style.top = Math.max(4, e.clientY - rect.top - 10) + 'px';
-            });
+                // Keep the tooltip above a finger rather than under it.
+                const y = e.clientY - rect.top - (e.pointerType === 'touch' ? th + 24 : 10);
+                tip.style.top = Math.max(4, Math.min(rect.height - th, y)) + 'px';
+            }
             function hide() {
+                if (chart.hoverIndex === null && !tip.classList.contains('show')) return;
                 chart.hoverIndex = null;
                 tip.classList.remove('show');
                 drawChart(chart);
             }
-            canvas.addEventListener('mouseleave', hide);
+            chart.hide = hide;
+            canvas.addEventListener('pointermove', show);
+            canvas.addEventListener('pointerdown', e => {
+                if (e.pointerType !== 'mouse') {
+                    if (touchedChart && touchedChart !== chart) touchedChart.hide();
+                    touchedChart = chart;
+                }
+                show(e);
+            });
+            canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+            canvas.addEventListener('pointercancel', hide);
         }
-
+        document.addEventListener('pointerdown', e => {
+            if (touchedChart && e.target !== touchedChart.canvas) {
+                touchedChart.hide();
+                touchedChart = null;
+            }
+        });
+        // Screen readers get the numbers behind each chart as a plain table.
+        function chartTable(def) {
+            const head = '<tr><th>Month</th>' + def.series.map(s => '<th>' + escapeHtml(s.label) + '</th>').join('') + '</tr>';
+            const body = MONTHS.map((m, i) => '<tr><th>' + m + '</th>' + def.series.map(s => {
+                const v = s.values ? s.values[i] : null;
+                return '<td>' + (v === null || v === undefined ? 'no data' : fmt(def.kind, v) + (def.suffix || '')) + '</td>';
+            }).join('') + '</tr>').join('');
+            return '<table class="sr-only"><caption>' + escapeHtml(def.title) + ' by month</caption>' + head + body + '</table>';
+        }
         function addChart(def) {
             const card = document.createElement('div');
             card.className = 'chart-card' + (def.wide ? ' wide' : '');
             const legend = def.series.map(s =>
                 '<span><i style="background:' + s.color + (s.dashed ? ';opacity:0.6' : '') + '"></i>' +
-                s.label + '</span>').join('');
+                escapeHtml(s.label) + '</span>').join('');
             card.innerHTML =
                 '<div class="chart-head"><span class="chart-title">' + def.title + '</span>' +
                 '<span class="chart-note">' + (def.note || '') + '</span></div>' +
-                '<div class="legend">' + legend + '</div>' +
-                '<div class="chart-container"><canvas></canvas><div class="tooltip"></div></div>';
+                '<div class="legend" aria-hidden="true">' + legend + '</div>' +
+                '<div class="chart-container"><canvas aria-hidden="true"></canvas><div class="tooltip" aria-hidden="true"></div></div>' +
+                chartTable(def);
             chartsEl.appendChild(card);
             const chart = {
                 canvas: card.querySelector('canvas'),
@@ -1395,152 +1761,107 @@
             drawChart(chart);
             attachHover(chart);
         }
-
         function anyData(arrs) {
             return arrs.some(a => a && a.some(v => v !== null && v !== undefined));
         }
         function anyAbove(arrs, threshold) {
             return arrs.some(a => a && a.some(v => v !== null && v > threshold));
         }
-
-        function gapNote(a, b, key, base) {
-            const missing = [];
-            if (!a[key]) missing.push(disp(a));
-            if (!b[key]) missing.push(disp(b));
+        function gapNote(sel, key, base, why) {
+            const missing = sel.filter(e => !e.c[key]).map(e => disp(e.c));
             if (!missing.length) return base;
-            return base + ' \u00B7 no hourly normals for ' + missing.join(' or ');
+            return base + ' \u00B7 ' + why + ' for ' + missing.join(' or ');
         }
-
-        function renderCharts(a, b) {
+        function renderCharts(sel) {
             chartsEl.innerHTML = '';
             charts.length = 0;
-            const sa = { label: disp(a), color: COLOR_A }, sb = { label: disp(b), color: COLOR_B };
-
+            touchedChart = null;
+            const wide = sel.length > 2; // bar groups need the room with more cities
+            const per = (get, extra) => sel.map(e => Object.assign({
+                label: disp(e.c), color: SLOT_COLORS[e.k], values: get(e.c)
+            }, extra || {}));
+            const arrs = get => sel.map(e => get(e.c));
             addChart({
                 title: 'BenFactor by month', note: 'daytime high, overnight low, dew point and sky, blended 6:0.5:1:1',
-                type: 'line', kind: 'score', wide: true,
-                series: [
-                    { label: disp(a), color: COLOR_A, values: benMonths(a) },
-                    { label: disp(b), color: COLOR_B, values: benMonths(b) }
-                ]
+                type: 'line', kind: 'score', wide: true, series: per(c => benMonths(c))
             });
-
             addChart({
                 title: 'Average temperature', note: 'monthly mean of daily highs and lows',
-                type: 'line', kind: 'temp', wide: true, zeroBase: false,
-                series: [
-                    { label: disp(a), color: COLOR_A, values: a.t },
-                    { label: disp(b), color: COLOR_B, values: b.t }
-                ]
+                type: 'line', kind: 'temp', wide: true, zeroBase: false, series: per(c => c.t)
             });
-
+            const hiLo = [];
+            sel.forEach(e => {
+                hiLo.push({ label: disp(e.c) + ' high', color: SLOT_COLORS[e.k], values: e.c.x });
+                hiLo.push({ label: disp(e.c) + ' low', color: SLOT_COLORS[e.k], values: e.c.m, dashed: true });
+            });
             addChart({
                 title: 'Daily highs and lows', note: 'solid = average high, dashed = average low',
-                type: 'line', kind: 'temp', wide: true, zeroBase: false,
-                series: [
-                    { label: disp(a) + ' high', color: COLOR_A, values: a.x },
-                    { label: disp(a) + ' low', color: COLOR_A, values: a.m, dashed: true },
-                    { label: disp(b) + ' high', color: COLOR_B, values: b.x },
-                    { label: disp(b) + ' low', color: COLOR_B, values: b.m, dashed: true }
-                ]
+                type: 'line', kind: 'temp', wide: true, zeroBase: false, series: hiLo
             });
-
+            if (anyData(arrs(heatIndexSeries)) || anyData(arrs(windChillSeries))) {
+                const feels = [];
+                sel.forEach(e => {
+                    feels.push({ label: disp(e.c) + ' afternoon', color: SLOT_COLORS[e.k], values: heatIndexSeries(e.c) });
+                    feels.push({ label: disp(e.c) + ' morning', color: SLOT_COLORS[e.k], values: windChillSeries(e.c), dashed: true });
+                });
+                addChart({
+                    title: 'Feels like (estimated)',
+                    note: gapNote(sel, 'dp', 'solid = heat index of the average high, dashed = wind chill of the average low',
+                        'no hourly normals'),
+                    type: 'line', kind: 'temp', wide: true, zeroBase: false, series: feels
+                });
+            }
             addChart({
                 title: 'Precipitation', note: 'rain plus melted snow',
-                type: 'bar', kind: 'precip',
-                series: [
-                    { label: disp(a), color: COLOR_A, values: a.p },
-                    { label: disp(b), color: COLOR_B, values: b.p }
-                ]
+                type: 'bar', kind: 'precip', wide: wide, series: per(c => c.p)
             });
-
             addChart({
-                title: 'Days with measurable rain', note: '0.10 in or more',
-                type: 'bar', kind: 'days', suffix: ' days',
-                series: [
-                    { label: disp(a), color: COLOR_A, values: a.w },
-                    { label: disp(b), color: COLOR_B, values: b.w }
-                ]
+                title: 'Days with measurable rain', note: rainLabel() + ' or more',
+                type: 'bar', kind: 'days', suffix: ' days', wide: wide, series: per(c => c.w)
             });
-
-            if (anyAbove([a.sn, b.sn], 0.05)) {
+            if (anyAbove(arrs(c => c.sn), 0.05)) {
                 addChart({
                     title: 'Snowfall', note: 'monthly average',
-                    type: 'bar', kind: 'snow',
-                    series: [
-                        { label: disp(a), color: COLOR_A, values: a.sn },
-                        { label: disp(b), color: COLOR_B, values: b.sn }
-                    ]
+                    type: 'bar', kind: 'snow', wide: wide, series: per(c => c.sn)
                 });
             }
-
-            if (anyData([a.dp, b.dp])) {
+            if (anyData(arrs(c => c.dp))) {
                 addChart({
-                    title: 'Dew point', note: gapNote(a, b, 'dp', 'the mugginess yardstick'),
-                    type: 'line', kind: 'temp', zeroBase: false,
-                    series: [
-                        { label: disp(a), color: COLOR_A, values: a.dp },
-                        { label: disp(b), color: COLOR_B, values: b.dp }
-                    ]
+                    title: 'Dew point', note: gapNote(sel, 'dp', 'the mugginess yardstick', 'no hourly normals'),
+                    type: 'line', kind: 'temp', zeroBase: false, series: per(c => c.dp)
                 });
             }
-
-            if (anyData([a.rh, b.rh])) {
+            if (anyData(arrs(c => c.rh))) {
                 addChart({
-                    title: 'Relative humidity', note: gapNote(a, b, 'rh', 'derived from hourly normals'),
-                    type: 'line', kind: 'percent', zeroBase: false,
-                    series: [
-                        { label: disp(a), color: COLOR_A, values: a.rh },
-                        { label: disp(b), color: COLOR_B, values: b.rh }
-                    ]
+                    title: 'Relative humidity', note: gapNote(sel, 'rh', 'computed from hourly observations', 'no data'),
+                    type: 'line', kind: 'percent', zeroBase: false, series: per(c => c.rh)
                 });
             }
-
-            if (anyAbove([a.h, b.h], 0.05)) {
+            if (anyAbove(arrs(c => c.h), 0.05)) {
                 addChart({
-                    title: 'Days reaching 90°F', note: 'average per month',
-                    type: 'bar', kind: 'days', suffix: ' days',
-                    series: [
-                        { label: disp(a), color: COLOR_A, values: a.h },
-                        { label: disp(b), color: COLOR_B, values: b.h }
-                    ]
+                    title: 'Days reaching ' + tempLabel(90), note: 'average per month',
+                    type: 'bar', kind: 'days', suffix: ' days', wide: wide, series: per(c => c.h)
                 });
             }
-
-            if (anyAbove([a.fz, b.fz], 0.05)) {
+            if (anyAbove(arrs(c => c.fz), 0.05)) {
                 addChart({
-                    title: 'Nights dropping to 32°F', note: 'average per month',
-                    type: 'bar', kind: 'days', suffix: ' days',
-                    series: [
-                        { label: disp(a), color: COLOR_A, values: a.fz },
-                        { label: disp(b), color: COLOR_B, values: b.fz }
-                    ]
+                    title: 'Nights dropping to ' + tempLabel(32), note: 'average per month',
+                    type: 'bar', kind: 'days', suffix: ' days', wide: wide, series: per(c => c.fz)
                 });
             }
-
-            if (anyData([a.cl, b.cl])) {
+            if (anyData(arrs(c => c.cl))) {
                 addChart({
-                    title: 'Cloud cover', note: gapNote(a, b, 'cl', 'share of the sky covered'),
-                    type: 'line', kind: 'percent', zeroBase: false,
-                    series: [
-                        { label: disp(a), color: COLOR_A, values: a.cl },
-                        { label: disp(b), color: COLOR_B, values: b.cl }
-                    ]
+                    title: 'Cloud cover', note: gapNote(sel, 'cl', 'share of the sky covered, from hourly observations', 'no data'),
+                    type: 'line', kind: 'percent', zeroBase: false, series: per(c => c.cl)
                 });
             }
-
-            if (anyData([a.wi, b.wi])) {
+            if (anyData(arrs(c => c.wi))) {
                 addChart({
-                    title: 'Wind speed', note: gapNote(a, b, 'wi', 'hourly average'),
-                    type: 'line', kind: 'wind', zeroBase: false,
-                    series: [
-                        { label: disp(a), color: COLOR_A, values: a.wi },
-                        { label: disp(b), color: COLOR_B, values: b.wi }
-                    ]
+                    title: 'Wind speed', note: gapNote(sel, 'wi', 'hourly average', 'no hourly normals'),
+                    type: 'line', kind: 'wind', zeroBase: false, series: per(c => c.wi)
                 });
             }
         }
-
         // ---- BenFactor rankings -------------------------------------------
         const RANKED = cities
             .map((c, i) => ({ i: i, score: benFactor(c) }))
@@ -1584,21 +1905,43 @@
                 };
                 const meta = 'temp ' + part('temp') + ' \u00B7 overnight ' + part('low') + ' \u00B7 dew point ' + part('dewPoint') +
                     ' \u00B7 sky ' + part('cloud') + ' \u00B7 ' + fmt('temp', c.a.tavg) + ' year-round';
-                const flag = r.i === comboA.index ? ' is-a' : (r.i === comboB.index ? ' is-b' : '');
+                const at = slotOf(r.i);
+                const flag = at >= 0 ? ' is-' + LETTERS[at] : '';
+                // One button per slot, plus a spare one when there is room to add a city.
+                const count = Math.min(MAX_CITIES, slots.length + 1);
+                let buttons = '';
+                for (let k = 0; k < count; k++) {
+                    const L = LETTERS[k].toUpperCase();
+                    buttons += '<button type="button" class="slot-btn ' + LETTERS[k] + (at === k ? ' on' : '') +
+                        '" data-slot="' + k + '" title="' + (k < slots.length ? 'Make ' : 'Add as ') +
+                        escapeHtml(labelFor(c)) + ' city ' + L + '" aria-label="' +
+                        (k < slots.length ? 'Make ' : 'Add as ') + escapeHtml(labelFor(c)) + ' city ' + L + '">' +
+                        L + '</button>';
+                }
                 return '<li class="rank-row' + flag + '" data-i="' + r.i + '" tabindex="0" ' +
-                    'title="Compare ' + escapeHtml(labelFor(c)) + '">' +
+                    'title="Compare ' + escapeHtml(labelFor(c)) + ' as city A">' +
                     '<span class="rank-num">#' + RANK_OF[r.i] + '</span>' +
                     '<span class="rank-city">' + escapeHtml(labelFor(c)) +
                     '<small>' + meta + '</small></span>' +
                     '<span class="rank-bar"><i style="width:' +
                     Math.max(2, (r.score / top) * 100).toFixed(1) + '%"></i></span>' +
-                    '<span class="rank-score">' + r.score.toFixed(1) + '</span></li>';
+                    '<span class="rank-score">' + r.score.toFixed(1) + '</span>' +
+                    '<span class="rank-slots">' + buttons + '</span></li>';
             }).join('');
         }
 
-        function pickCity(i) {
-            if (i === comboB.index) comboB.set(comboA.index);
-            comboA.set(i);
+        // Put city i in slot k (a slot one past the end adds a city). A city that
+        // already sits in another slot trades places instead of appearing twice.
+        function pickCity(i, k) {
+            k = k || 0;
+            if (k >= slots.length) {
+                if (slotOf(i) >= 0) { setView('compare'); return; }
+                setSlots(slots.map(s => s.index).concat([i]));
+            } else {
+                const from = slotOf(i);
+                if (from >= 0 && from !== k) slots[from].set(slots[k].index);
+                slots[k].set(i);
+            }
             setView('compare');
         }
 
@@ -1610,12 +1953,15 @@
         });
         rankList.addEventListener('click', e => {
             const row = e.target.closest('.rank-row');
-            if (row) pickCity(+row.dataset.i);
+            if (!row) return;
+            const btn = e.target.closest('.slot-btn');
+            pickCity(+row.dataset.i, btn ? +btn.dataset.slot : (e.shiftKey ? 1 : 0));
         });
         rankList.addEventListener('keydown', e => {
             if (e.key !== 'Enter' && e.key !== ' ') return;
+            if (e.target.closest('.slot-btn')) return; // the button's own click handles it
             const row = e.target.closest('.rank-row');
-            if (row) { e.preventDefault(); pickCity(+row.dataset.i); }
+            if (row) { e.preventDefault(); pickCity(+row.dataset.i, e.shiftKey ? 1 : 0); }
         });
 
 
@@ -1697,8 +2043,8 @@
         const BEN_LOW = Math.floor(BEN_SCORES[Math.floor(BEN_SCORES.length * 0.95)] / 5) * 5;
         const BEN_HIGH = Math.max(BEN_LOW + 5, Math.ceil(BEN_SCORES[0] / 5) * 5);
 
-        function benColor(score) {
-            let t = (score - BEN_LOW) / (BEN_HIGH - BEN_LOW);
+        // t runs 0 (dark) to 1 (bright) and is clamped.
+        function rampColor(t) {
             t = t < 0 ? 0 : t > 1 ? 1 : t;
             const span = BEN_STOPS.length - 1;
             const pos = t * span, i = Math.min(span - 1, Math.floor(pos)), f = pos - i;
@@ -1708,10 +2054,12 @@
                     Math.round(a[2] + (b[2] - a[2]) * f)];
         }
 
-        function benColorCss(score) {
-            const c = benColor(score);
+        function rampCss(t) {
+            const c = rampColor(t);
             return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
         }
+        function benColor(score) { return rampColor((score - BEN_LOW) / (BEN_HIGH - BEN_LOW)); }
+        function benColorCss(score) { return rampCss((score - BEN_LOW) / (BEN_HIGH - BEN_LOW)); }
 
         const MAP_POINTS = [];
         cities.forEach((c, i) => {
@@ -1783,13 +2131,11 @@
         function markMapSelection() {
             const picked = [];
             for (let i = 0; i < mapDots.children.length; i++) {
-                const dot = mapDots.children[i], index = +dot.dataset.i;
-                const isA = index === comboA.index, isB = index === comboB.index;
-                dot.classList.toggle('is-a', isA);
-                dot.classList.toggle('is-b', isB && !isA);
-                if (isA || isB) picked.push(dot);
+                const dot = mapDots.children[i], at = slotOf(+dot.dataset.i);
+                LETTERS.forEach((L, k) => dot.classList.toggle('is-' + L, at === k));
+                if (at >= 0) picked.push(dot);
             }
-            picked.forEach(dot => mapDots.appendChild(dot)); // keep the pair on top
+            picked.forEach(dot => mapDots.appendChild(dot)); // keep the chosen cities on top
         }
 
         function paintMapLegend() {
@@ -1814,6 +2160,10 @@
                 dot.setAttribute('cy', p.y.toFixed(1));
                 dot.setAttribute('fill', benColorCss(p.score));
                 dot.setAttribute('r', DOT_R);
+                dot.setAttribute('tabindex', '0');
+                dot.setAttribute('role', 'button');
+                dot.setAttribute('aria-label', labelFor(cities[p.i]) + ', BenFactor ' + p.score.toFixed(1) +
+                    ', number ' + RANK_OF[p.i] + '. Enter makes it city A, shift and Enter city B.');
                 dot.dataset.i = p.i;
                 mapDots.appendChild(dot);
             });
@@ -1823,25 +2173,70 @@
 
         function dotAt(target) { return target && target.closest ? target.closest('.map-dot') : null; }
 
-        mapSvg.addEventListener('mousemove', e => {
-            const dot = dotAt(e.target);
-            if (!dot) { mapTip.classList.remove('show'); return; }
+        // Mouse: hover shows a station, click makes it city A, shift-click city B.
+        // Touch has no hover, so the first tap on a station shows it and a second
+        // tap on the same station picks it. Keyboard: Tab between stations, Enter.
+        let tippedDot = null, lastPointer = 'mouse';
+        function showMapTip(dot, clientX, clientY) {
             const i = +dot.dataset.i, c = cities[i];
             mapTip.innerHTML = '<div class="t-month">#' + RANK_OF[i] + ' of ' + RANKED.length + '</div>' +
-                escapeHtml(labelFor(c)) + '<br>BenFactor ' + benFactor(c).toFixed(1);
+                escapeHtml(labelFor(c)) + '<br>BenFactor ' + benFactor(c).toFixed(1) +
+                (lastPointer === 'touch' ? '<br><span style="color:var(--muted)">Tap again to compare</span>' : '');
             mapTip.classList.add('show');
             const box = mapWrap.getBoundingClientRect();
-            const x = e.clientX - box.left, y = e.clientY - box.top;
+            if (clientX === undefined) {
+                const r = dot.getBoundingClientRect();
+                clientX = r.left + r.width / 2;
+                clientY = r.top;
+            }
+            const x = clientX - box.left, y = clientY - box.top;
             mapTip.style.left = Math.max(0, Math.min(box.width - mapTip.offsetWidth, x - mapTip.offsetWidth / 2)) + 'px';
             mapTip.style.top = Math.max(0, y - mapTip.offsetHeight - 14) + 'px';
+            if (tippedDot && tippedDot !== dot) tippedDot.classList.remove('tipped');
+            tippedDot = dot;
+            dot.classList.add('tipped');
+        }
+        function hideMapTip() {
+            mapTip.classList.remove('show');
+            if (tippedDot) tippedDot.classList.remove('tipped');
+            tippedDot = null;
+        }
+        mapSvg.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; });
+        mapSvg.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse') return;
+            lastPointer = 'mouse';
+            const dot = dotAt(e.target);
+            if (dot) showMapTip(dot, e.clientX, e.clientY); else hideMapTip();
         });
-
-        mapSvg.addEventListener('mouseleave', () => mapTip.classList.remove('show'));
-
+        mapSvg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideMapTip(); });
         mapSvg.addEventListener('click', e => {
             const dot = dotAt(e.target);
-            if (dot) pickCity(+dot.dataset.i);
+            if (!dot) { hideMapTip(); return; }
+            if (lastPointer !== 'mouse' && tippedDot !== dot) {
+                showMapTip(dot, e.clientX, e.clientY);
+                return;
+            }
+            hideMapTip();
+            pickCity(+dot.dataset.i, e.shiftKey ? 1 : 0);
         });
+        // Only keyboard focus shows the tip here; a tap focuses the dot too, and
+        // that must not count as the first of the two taps.
+        mapDots.addEventListener('focusin', e => {
+            const dot = dotAt(e.target);
+            if (dot && dot.matches(':focus-visible')) showMapTip(dot);
+        });
+        mapDots.addEventListener('focusout', hideMapTip);
+        mapDots.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const dot = dotAt(e.target);
+            if (!dot) return;
+            e.preventDefault();
+            hideMapTip();
+            pickCity(+dot.dataset.i, e.shiftKey ? 1 : 0);
+        });
+        if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+            document.getElementById('mapHint').textContent = 'Tap a station to see it, tap again to make it city A';
+        }
 
         // ---- views --------------------------------------------------------
         const viewCompare = document.getElementById('viewCompare');
@@ -1858,6 +2253,7 @@
             tabCompare.classList.toggle('active', !onRank);
             tabRank.classList.toggle('active', onRank);
             document.getElementById('randomBtn').hidden = onRank;
+            addBtn.hidden = onRank || slots.length >= MAX_CITIES;
             if (onRank) {
                 renderRankings();
                 sizeMapDots();
@@ -1873,25 +2269,100 @@
         tabRank.addEventListener('click', () => setView('rank'));
 
         // ---- state --------------------------------------------------------
-        const comboA = createCombo('cityA', 'listA', render);
-        const comboB = createCombo('cityB', 'listB', render);
+        // One typeahead per slot. The pickers are rebuilt whenever a slot is added
+        // or removed, so each rebuild starts from the list of chosen city indexes.
+        const slots = [];
+        function slotOf(i) { return slots.findIndex(s => s.index === i); }
+        function currentSelection() {
+            return slots.map((s, k) => ({ c: cities[s.index], i: s.index, k: k, L: LETTERS[k] }));
+        }
+        function buildPickers(indexes) {
+            slots.length = 0;
+            pickersEl.innerHTML = '';
+            const pair = indexes.length === 2;
+            pickersEl.style.gridTemplateColumns = pair ? '1fr auto 1fr' : 'repeat(' + indexes.length + ', minmax(0, 1fr))';
+            indexes.forEach((cityIndex, k) => {
+                const L = LETTERS[k], U = L.toUpperCase();
+                const picker = document.createElement('div');
+                picker.className = 'picker ' + L;
+                picker.innerHTML =
+                    '<label for="city' + U + '"><span>City ' + U + '</span>' +
+                    (indexes.length > 2 ? '<button type="button" class="remove-btn" data-slot="' + k +
+                        '" aria-label="Remove city ' + U + '">Remove</button>' : '') + '</label>' +
+                    '<div class="combo"><input type="text" id="city' + U + '" class="combo-input" role="combobox" ' +
+                    'autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" ' +
+                    'aria-controls="list' + U + '" placeholder="Type a city…">' +
+                    '<ul class="combo-list" id="list' + U + '" role="listbox" aria-label="City ' + U +
+                    ' results" hidden></ul></div>';
+                pickersEl.appendChild(picker);
+                if (pair && k === 0) {
+                    const swap = document.createElement('button');
+                    swap.className = 'btn swap';
+                    swap.type = 'button';
+                    swap.title = 'Swap cities';
+                    swap.setAttribute('aria-label', 'Swap cities');
+                    swap.innerHTML = '&#8646;';
+                    swap.addEventListener('click', () => {
+                        const tmp = slots[0].index;
+                        slots[0].set(slots[1].index);
+                        slots[1].set(tmp);
+                        render();
+                    });
+                    pickersEl.appendChild(swap);
+                }
+                const combo = createCombo('city' + U, 'list' + U, render);
+                combo.set(cityIndex);
+                slots.push(combo);
+            });
+            addBtn.hidden = view === 'rank' || indexes.length >= MAX_CITIES;
+        }
+        function setSlots(indexes) {
+            buildPickers(indexes);
+            render();
+        }
+        const addBtn = document.getElementById('addBtn');
+        pickersEl.addEventListener('click', e => {
+            const btn = e.target.closest('.remove-btn');
+            if (!btn) return;
+            const k = +btn.dataset.slot;
+            setSlots(slots.map(s => s.index).filter((_, n) => n !== k));
+        });
+        // A new slot starts on the closest climate twin of city A not already shown.
+        addBtn.addEventListener('click', () => {
+            if (slots.length >= MAX_CITIES) return;
+            const twin = twinsOf(slots[0].index).find(t => slotOf(t.i) < 0);
+            setSlots(slots.map(s => s.index).concat([twin ? twin.i : 0]));
+            slots[slots.length - 1].input.focus();
+        });
+        headlineEl.addEventListener('click', e => {
+            const btn = e.target.closest('.twin');
+            if (!btn) return;
+            const i = +btn.dataset.i, target = +btn.dataset.target;
+            if (target < 0) {
+                setSlots(slots.map(s => s.index).concat([i]));
+            } else {
+                slots[target].set(i);
+                render();
+            }
+        });
 
         function render() {
-            const a = cities[comboA.index], b = cities[comboB.index];
-            const collide = a.n === b.n;
-            a.label = collide ? a.n + ', ' + a.s : a.n;
-            b.label = collide ? b.n + ', ' + b.s : b.n;
-            cardA.innerHTML = cityCard(a);
-            cardB.innerHTML = cityCard(b);
-            renderVerdict(a, b);
-            renderStats(a, b);
-            renderCharts(a, b);
-            renderProvenance(a, b);
+            const sel = currentSelection();
+            // Same-named cities in different states need their state to tell them apart.
+            sel.forEach(e => {
+                e.c.label = sel.some(o => o.c !== e.c && o.c.n === e.c.n) ? e.c.n + ', ' + e.c.s : e.c.n;
+            });
+            renderHeadline(sel);
+            renderVerdict(sel);
+            renderSeasons(sel);
+            renderStats(sel);
+            renderCharts(sel);
+            renderProvenance(sel);
             markMapSelection();
             unitBtn.innerHTML = metric ? 'Switch to °F / inches' : 'Switch to °C / mm';
             if (view === 'compare') {
-                history.replaceState(null, '', '#' + slug(a) + '/' + slug(b));
-                document.title = disp(a) + ' vs ' + disp(b) + ' — City Climate Comparison';
+                history.replaceState(null, '', '#' + sel.map(e => slug(e.c)).join('/'));
+                document.title = sel.map(e => disp(e.c)).join(' vs ') + ' — City Climate Comparison';
             }
         }
 
@@ -1899,30 +2370,26 @@
             const raw = decodeURIComponent(location.hash.replace(/^#/, ''));
             if (raw === 'rankings') { setView('rank'); return false; }
             const parts = raw.split('/');
-            if (parts.length === 2) {
-                const ia = indexOfSlug(parts[0]), ib = indexOfSlug(parts[1]);
-                if (ia >= 0 && ib >= 0) {
-                    comboA.set(ia);
-                    comboB.set(ib);
+            if (parts.length >= 2 && parts.length <= MAX_CITIES) {
+                const idx = parts.map(indexOfSlug);
+                if (idx.every(i => i >= 0)) {
+                    buildPickers(idx);
                     return true;
                 }
             }
             return false;
         }
 
-        document.getElementById('swapBtn').addEventListener('click', () => {
-            const tmp = comboA.index;
-            comboA.set(comboB.index);
-            comboB.set(tmp);
-            render();
-        });
-
+        // Random cities on distinct stations, so a draw never pits a station against itself.
         document.getElementById('randomBtn').addEventListener('click', () => {
-            let i = Math.floor(Math.random() * cities.length);
-            let j = Math.floor(Math.random() * cities.length);
-            while (j === i) j = Math.floor(Math.random() * cities.length);
-            comboA.set(i);
-            comboB.set(j);
+            const picked = [], ids = {};
+            while (picked.length < slots.length) {
+                const i = Math.floor(Math.random() * cities.length);
+                if (ids[cities[i].id]) continue;
+                ids[cities[i].id] = true;
+                picked.push(i);
+            }
+            picked.forEach((i, k) => slots[k].set(i));
             render();
         });
 
@@ -1961,8 +2428,7 @@
         });
 
         buildMap();
-        comboA.set(findCity('Denver', 'CO'));
-        comboB.set(findCity('Miami', 'FL'));
+        buildPickers([findCity('Denver', 'CO'), findCity('Miami', 'FL')]);
         applyHash();
         render();
     </script>
