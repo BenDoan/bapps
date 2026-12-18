@@ -432,7 +432,8 @@
             padding: 0.1rem 0.35rem;
             border-radius: 5px;
         }
-        .explainer ul { margin: 0.5rem 0 0 1.1rem; }
+        .explainer ul { margin: 0.5rem 0 0.6rem 1.1rem; }
+        .explainer p + p { margin-top: 0.6rem; }
 
         .rank-tools { display: flex; gap: 0.5rem; margin: 1.25rem 0 0.75rem; flex-wrap: wrap; }
         .rank-tools .combo-input { flex: 1 1 220px; width: auto; }
@@ -652,42 +653,28 @@
 
             <div class="explainer">
                 <h2>What BenFactor measures</h2>
-                <p>One number for how pleasant a city is to be outside in. Every month gets four scores
-                &mdash; daytime high, overnight low, dew point and sky &mdash; which are blended <strong>6 : 0.5 : 1 : 1</strong>, and the
-                twelve monthly results are averaged. 100 is flawless; 0 is as rough as it gets.</p>
-                <p><strong>Temperature (weight 6)</strong>, from the month's average daily high. Anything
-                from <strong>55&deg;F to 75&deg;F is ideal and scores a clean 100</strong>; outside that band the
-                penalty is measured from whichever edge was missed:</p>
+                <p>One number for how much of the year is comfortable to be outside in. It mostly counts
+                the bad days &mdash; <strong>days that reach 90&deg;F (32&deg;C)</strong> and <strong>nights that drop to
+                32&deg;F (0&deg;C)</strong> &mdash; so the city with the fewest of them ranks best. Cloud cover and
+                dew point make small deductions that mainly order cities with similar day counts.
+                100 is a year with no extreme days under clear, comfortable skies; 0 is as rough as it gets.</p>
+                <p>Every month starts at 100 and loses:</p>
                 <ul>
-                    <li>Base penalty: <code>(miss from the 55&ndash;75&deg;F band)&sup2; &divide; 16</code></li>
-                    <li>Above 85&deg;F: an extra <code>(daily high &minus; 85)&sup2; &divide; 8</code></li>
-                    <li>Below 45&deg;F: an extra <code>(45 &minus; daily high)&sup2; &divide; 8</code></li>
+                    <li><strong>Extreme days (the main factor):</strong> its share of days at 90&deg;F or above or with a low
+                    of 32&deg;F or below, as a percentage: <code>(hot days + freezing nights) &divide; days in month &times; 100</code>.
+                    A July with 15 days at 90&deg;F loses 48 points.</li>
+                    <li><strong>Cloud cover (minor):</strong> <code>cloud cover % &divide; 10</code>. A sky that is 60%
+                    covered on average costs 6 points.</li>
+                    <li><strong>Dew point (minor):</strong> <code>(dew point in &deg;F &minus; 50)&sup2; &divide; 100</code>, at
+                    most 10. A 65&deg;F or 35&deg;F dew point costs 2.25 points; 75&deg;F costs 6.25.</li>
                 </ul>
-                <p>The two thresholds sit 10&deg; beyond each edge of the band, so heat and cold ride the same
-                curve: 80&deg;F and 50&deg;F both score 98, 85&deg;F and 45&deg;F both score 94, 90&deg;F and
-                40&deg;F both score 83, 95&deg;F and 35&deg;F both score 63, and 105&deg;F or 25&deg;F bottoms out
-                at 0. Daily highs carry the most weight; overnight lows have a smaller, separate effect.</p>
-                <p><strong>Overnight low (weight 0.5)</strong>, from the month&apos;s average daily low.
-                45&deg;F to 65&deg;F scores 100. Outside that band, subtract the squared distance
-                from the nearest edge divided by 16. Below 35&deg;F or above 75&deg;F, subtract
-                an additional squared distance beyond that threshold divided by 8. The score
-                bottoms out at 0. Overnight lows contribute about 6% of the total.</p>
-                <p><strong>Dew point (weight 1)</strong>, from the month's average dew point in the NOAA hourly
-                normals. The target is 50&deg;F. Dew points above or below the target lose points at the same rate:</p>
-                <ul>
-                    <li>Penalty: <code>(dew point in &deg;F &minus; 50)&sup2; &divide; 25</code></li>
-                </ul>
-                <p>Subtract the penalty from 100, with a minimum score of 0. For example, 35&deg;F and
-                65&deg;F both score 91, and 20&deg;F and 80&deg;F both score 64.</p>
-                <p><strong>Sky (weight 1)</strong>, from the month's average cloud cover:</p>
-                <ul>
-                    <li>Score: <code>100 &minus; cloud cover %</code></li>
-                </ul>
-                <p>A month with a sky half covered scores 50. Dew point and sky carry equal weight, and
-                each contributes about 12% of the month's score. Daytime highs contribute about 71%
-                and overnight lows about 6%.</p>
-                <p>The score is unitless and identical in &deg;C mode. If dew point is unavailable, the
-                monthly score uses the available components, with their weights scaled to fill the total.</p>
+                <p>A month cannot fall below 0; when extreme days already take it close to the floor, the minor
+                deductions shrink to fit. The year&rsquo;s score is the day-weighted average of the twelve months, which
+                for the main factor works out to the share of the year free of 90&deg;F days and freezing nights.
+                Cloud and dew point together typically cost about 7 points, roughly 25 extreme days&rsquo; worth.</p>
+                <p>Day counts are NOAA&rsquo;s 1991&ndash;2020 normals for each station. Where a station publishes no
+                dew point normals, the dew point is estimated from its monthly temperature and humidity. The score is
+                unitless and identical in &deg;C mode.</p>
             </div>
 
             <div class="rank-tools">
@@ -911,58 +898,45 @@
             arr.forEach(v => { if (v !== null) { sum += v; seen = true; } });
             return seen ? sum : null;
         }
-        // BenFactor: monthly average daily high, overnight low, dew point and
-        // cloud cover, weighted 6 : 0.5 : 1 : 1. Every penalty is
-        // squared, so drifting twice as far from ideal costs four times as much.
-        // Any daily high inside the 55-75 band is ideal and costs nothing; outside it the
-        // penalty is measured from the nearer edge. The 85 and 45 thresholds sit 10 degrees
-        // beyond each edge, so heat and cold ride the same curve.
-        const IDEAL_LO = 55, IDEAL_HI = 75, HOT_F = 85, COLD_F = 45;
-        const BASE_DIV = 16, EXTRA_DIV = 8;
-        const IDEAL_DEW_POINT_F = 50, DEW_POINT_DIV = 25;
-        const WEIGHTS = { temp: 6, low: 0.5, dewPoint: 1, cloud: 1 };
+        // BenFactor: the share of the year without a 90°F day or a freezing night,
+        // with small deductions for cloud cover and dew point. Each month starts at
+        // 100 and loses
+        //   - its share of days at 90°F+ or nights at 32°F or below, as a percentage
+        //     (a July with 15 hot days loses 48 points; a month with none loses 0),
+        //   - a tenth of its cloud cover (a sky 60% covered costs 6 points),
+        //   - (dew point - 50°F)² / 100, capped at 10 (65°F costs 2.25, 75°F 6.25).
+        // A month never drops below 0: when the extreme days already take it near
+        // the floor, the minor deductions shrink to fit, so the parts always add up.
+        // The year is the day-weighted mean of the twelve months. The major part
+        // can cost up to 100 points; the two minor parts cost about 7 between them in
+        // a typical city, enough to order cities with similar day counts.
+        const CLOUD_DIV = 10, IDEAL_DEW_POINT_F = 50, DEW_POINT_DIV = 100, DEW_POINT_CAP = 10;
 
-        function tempScore(highF) {
-            let miss = 0;
-            if (highF > IDEAL_HI) miss = highF - IDEAL_HI;
-            else if (highF < IDEAL_LO) miss = IDEAL_LO - highF;
-            let penalty = Math.pow(miss, 2) / BASE_DIV;
-            if (highF > HOT_F) penalty += Math.pow(highF - HOT_F, 2) / EXTRA_DIV;
-            if (highF < COLD_F) penalty += Math.pow(COLD_F - highF, 2) / EXTRA_DIV;
-            return Math.max(0, 100 - penalty);
+        // Published dew point where the station has hourly normals; otherwise one
+        // estimated from the month's mean temperature and relative humidity (Magnus
+        // formula), which reads about 1.6°F high against stations that have both.
+        function dewPointOf(c, i) {
+            if (c.dp && Number.isFinite(c.dp[i])) return c.dp[i];
+            if (!c.rh || !Number.isFinite(c.rh[i]) || !Number.isFinite(c.t[i])) return null;
+            const t = (c.t[i] - 32) / 1.8;
+            const g = Math.log(c.rh[i] / 100) + 17.625 * t / (243.04 + t);
+            return (243.04 * g / (17.625 - g)) * 1.8 + 32;
         }
-        function lowScore(lowF) {
-            // Shift the same comfort curve down 10°F for overnight temperatures.
-            return tempScore(lowF + 10);
+        // The points one month loses to each part, plus what is left.
+        function benParts(c, i) {
+            if (!Number.isFinite(c.h[i]) || !Number.isFinite(c.fz[i])) return null;
+            const extreme = Math.min(100, 100 * (c.h[i] + c.fz[i]) / DAYS_IN_MONTH[i]);
+            const cloudRaw = Number.isFinite(c.cl[i]) ? c.cl[i] / CLOUD_DIV : 0;
+            const dp = dewPointOf(c, i);
+            const dewRaw = dp === null ? 0 :
+                Math.min(DEW_POINT_CAP, Math.pow(dp - IDEAL_DEW_POINT_F, 2) / DEW_POINT_DIV);
+            const cloud = Math.min(cloudRaw, 100 - extreme);
+            const dewPoint = Math.min(dewRaw, 100 - extreme - cloud);
+            return { extreme: extreme, cloud: cloud, dewPoint: dewPoint, score: 100 - extreme - cloud - dewPoint };
         }
-        function dewPointScore(dewPointF) {
-            return Math.max(0, 100 - Math.pow(dewPointF - IDEAL_DEW_POINT_F, 2) / DEW_POINT_DIV);
-        }
-        // Cloud cover is already the share of sky covered, so the clear share is the score.
-        function cloudScore(coverPct) {
-            return Math.max(0, 100 - coverPct);
-        }
-
-        function monthValue(c, kind, i) {
-            if (kind === 'temp') return c.x[i] === null ? null : tempScore(c.x[i]);
-            if (kind === 'low') return c.m && c.m[i] !== null ? lowScore(c.m[i]) : null;
-            if (kind === 'dewPoint') {
-                const dewPointF = c.dp?.[i];
-                return Number.isFinite(dewPointF) ? dewPointScore(dewPointF) : null;
-            }
-            return c.cl && c.cl[i] !== null ? cloudScore(c.cl[i]) : null;
-        }
-        // A city missing one of the four inputs is scored on what it has, with the
-        // remaining weights renormalized.
         function benMonth(c, i) {
-            let weighted = 0, weight = 0;
-            Object.keys(WEIGHTS).forEach(kind => {
-                const v = monthValue(c, kind, i);
-                if (v === null) return;
-                weighted += WEIGHTS[kind] * v;
-                weight += WEIGHTS[kind];
-            });
-            return weight ? weighted / weight : null;
+            const p = benParts(c, i);
+            return p ? p.score : null;
         }
         function benMonths(c) {
             const out = [];
@@ -970,19 +944,18 @@
             return out;
         }
         function benFactor(c) {
-            const months = benMonths(c);
-            if (months.some(v => v === null)) return null;
-            return months.reduce((a, b) => a + b, 0) / 12;
+            return weightedMean(benMonths(c));
         }
-        // Annual average of one component, for the breakdown rows and the rankings list.
+        // Points lost over the year to one part ('extreme', 'cloud' or 'dewPoint').
+        // The three add up to 100 minus the BenFactor.
         function benComponent(c, kind) {
             const vals = [];
             for (let i = 0; i < 12; i++) {
-                const v = monthValue(c, kind, i);
-                if (v === null) return null;
-                vals.push(v);
+                const p = benParts(c, i);
+                if (!p) return null;
+                vals.push(p[kind]);
             }
-            return vals.reduce((a, b) => a + b, 0) / 12;
+            return weightedMean(vals);
         }
 
         function plural(value, one, many) {
@@ -1085,10 +1058,9 @@
         // matter of taste (how warm, how wet) have none and are never starred.
         const ROWS = [
             { label: 'BenFactor (100 = perfect)', kind: 'score', better: 'high', get: c => benFactor(c) },
-            { label: '\u2014 temperature part (weight 6)', kind: 'score', better: 'high', get: c => benComponent(c, 'temp') },
-            { label: '\u2014 overnight low part (weight 0.5)', kind: 'score', better: 'high', get: c => benComponent(c, 'low') },
-            { label: '\u2014 dew point part (weight 1)', kind: 'score', better: 'high', get: c => benComponent(c, 'dewPoint') },
-            { label: '\u2014 cloud part (weight 1)', kind: 'score', better: 'high', get: c => benComponent(c, 'cloud') },
+            { label: () => '\u2014 points lost to ' + tempLabel(90) + ' days and freezing nights', kind: 'score', better: 'low', get: c => benComponent(c, 'extreme') },
+            { label: '\u2014 points lost to cloud cover', kind: 'score', better: 'low', get: c => benComponent(c, 'cloud') },
+            { label: '\u2014 points lost to dew point', kind: 'score', better: 'low', get: c => benComponent(c, 'dewPoint') },
             { label: 'Average annual temperature', kind: 'temp', get: c => c.a.tavg },
             { label: 'Average January temperature', kind: 'temp', get: c => c.t[0] },
             { label: 'Average August temperature', kind: 'temp', get: c => c.t[7] },
@@ -1390,7 +1362,7 @@
                     tail = ' \u2014 a dead heat on the comfort measures.';
                 } else {
                     const nicer = ba > bb ? ea : eb;
-                    tail = ' \u2014 ' + nameOf(nicer) + ' scores higher on the available comfort measures' +
+                    tail = ' \u2014 ' + nameOf(nicer) + ' scores higher' +
                         (rankOf(nicer.c) ? ' (#' + rankOf(nicer.c) + ' of ' + cities.length + ' cities)' : '') + '.';
                 }
                 lines.push('BenFactor: ' + A + ' ' + ba.toFixed(1) + ', ' + B + ' ' + bb.toFixed(1) + tail);
@@ -1482,7 +1454,7 @@
             verdictEl.innerHTML = '<ul><li>' + lines.join('</li><li>') + '</li></ul>';
         }
         // ---- best months strip -------------------------------------------
-        const SEASON_LOW = 50, SEASON_HIGH = 100, GREAT_MONTH = 92;
+        const SEASON_LOW = 40, SEASON_HIGH = 100, GREAT_MONTH = 90;
         // "Apr–Jun, Sep–Oct", wrapping across the new year ("Nov–Feb").
         function monthRanges(flags) {
             if (flags.every(Boolean)) return 'year-round';
@@ -1782,7 +1754,7 @@
             }, extra || {}));
             const arrs = get => sel.map(e => get(e.c));
             addChart({
-                title: 'BenFactor by month', note: 'daytime high, overnight low, dew point and sky, blended 6:0.5:1:1',
+                title: 'BenFactor by month', note: 'share of days without ' + tempLabel(90) + ' heat or a freeze, less cloud and dew point',
                 type: 'line', kind: 'score', wide: true, series: per(c => benMonths(c))
             });
             addChart({
@@ -1901,10 +1873,11 @@
                 const c = cities[r.i];
                 const part = kind => {
                     const v = benComponent(c, kind);
-                    return v === null ? '\u2014' : v.toFixed(0);
+                    return v === null ? '\u2014' : '\u2212' + v.toFixed(1);
                 };
-                const meta = 'temp ' + part('temp') + ' \u00B7 overnight ' + part('low') + ' \u00B7 dew point ' + part('dewPoint') +
-                    ' \u00B7 sky ' + part('cloud') + ' \u00B7 ' + fmt('temp', c.a.tavg) + ' year-round';
+                const meta = plural(c.a.hot90, 'day', 'days') + ' at ' + tempLabel(90) + '+ \u00B7 ' +
+                    plural(c.a.freeze, 'freezing night', 'freezing nights') + ' \u00B7 cloud ' + part('cloud') +
+                    ' \u00B7 dew point ' + part('dewPoint');
                 const at = slotOf(r.i);
                 const flag = at >= 0 ? ' is-' + LETTERS[at] : '';
                 // One button per slot, plus a spare one when there is room to add a city.
