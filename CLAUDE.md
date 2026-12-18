@@ -12,7 +12,7 @@ This is the `bapps` repository - a collection of simple browser-based utility ap
 - `stopwatch.html` - Simple stopwatch timer
 - `timer.html` - Countdown timer with customizable duration
 - `gauntlet-tracker.html` - Performance metrics tracker with charts
-- `weather-compare.html` - Side-by-side climate comparison for two to four US cities (NOAA 1991-2020 normals baked into the page)
+- `weather-compare.html` - Side-by-side climate comparison for two to four US cities (NOAA 1991-2020 normals baked into the page); BenFactor ranks cities mainly by days at 90°F+ and freezing nights
 
 ## Development Conventions
 
@@ -79,6 +79,16 @@ All apps must include a back button in the top-left corner that links to the hom
     </svg>
 </a>
 ```
+
+### Tests
+
+Browser tests live in `tests/` (Playwright) and run in CI on every pull request. Run them before pushing:
+
+```bash
+npm ci && npm test
+```
+
+In a sandbox with a preinstalled Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its path instead of installing a browser. When you change an app's behavior on purpose, update its spec in the same change.
 
 ### Architecture
 
