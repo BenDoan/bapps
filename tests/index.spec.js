@@ -4,7 +4,7 @@ const { test, expect } = require('./fixtures');
 
 const apps = [
   'cron', 'epoch', 'gauntlet-tracker', 'github-html-renderer', 'neighborhood-quiz', 'pomodoro',
-  'stopwatch', 'svg-converter', 'timer', 'url-encode-decode',
+  'stopwatch', 'svg-converter', 'timer', 'tiramisu', 'url-encode-decode',
   'weather-compare', 'word-to-phone',
 ];
 
