@@ -56,6 +56,14 @@ nav > :is(a, button) { flex: 1 }
 .item input:checked { background: var(--wine) }
 .item input:checked::after { content: ""; display: block; width: 5px; height: 10px; transform: rotate(45deg); margin: 1px auto; border: solid white; border-width: 0 2px 2px 0 }
 .item:has(:checked) span { text-decoration: line-through; color: #866452 }
+.portions { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--wheat); font-size: 15px }
+.portions .field { justify-content: space-between; margin-top: 8px; font-size: 15px }
+.portions .amount { background: var(--paper); font-size: 16px; padding: 0 8px }
+.portions input { max-width: 8ch }
+#yield { margin-top: 10px; color: var(--wine); font-weight: bold }
+.portions details { font-size: 14px }
+.portions summary { padding: 4px 0 }
+.portions details p { margin-top: 8px }
 details { margin-top: 8px; font-size: 15px }
 summary { padding: 10px 0 }
 details p + p { margin-top: 10px }
@@ -122,6 +130,8 @@ dialog .row:last-child { margin-top: 26px }
   #result .summary span::before { content: none }
 }
 @media print {
+  .portions { padding: 0; background: none; font-size: 10pt }
+  .portions details, .portions .field { display: none }
   @page { margin: 14mm }
   body { background: white; font-size: 10pt }
   main { width: 100% }
@@ -204,6 +214,27 @@ dialog .row:last-child { margin-top: 26px }
     <section class="ingredients">
       <h2>Ingredients</h2>
       <div id="list"></div>
+      <section class="portions" aria-labelledby="portion-heading">
+        <h3 id="portion-heading">Servings &amp; caffeine</h3>
+        <label class="field">Biscuits per serving
+          <span class="amount"><input id="portion" type="number" min="0.5" step="0.5" required value="3" inputmode="decimal"></span>
+        </label>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="yield"></p>
+          <p id="caffeine"></p>
+        </div>
+        <details>
+          <summary>Adjust biscuit count &amp; caffeine</summary>
+          <label class="field">Biscuits in batch
+            <span class="amount"><input id="biscuits" type="number" min="0.5" step="0.5" inputmode="decimal"></span>
+          </label>
+          <label class="field">Caffeine per 18 g of grounds
+            <span class="amount"><input id="strength" type="number" min="0" step="any" required value="126" inputmode="decimal">mg</span>
+          </label>
+          <p>Leave the count blank to estimate 8 g per biscuit. Count both layers together. The recipe still scales by weight.</p>
+          <p>The estimate assumes all the espresso goes into the dessert. Caffeine varies by bean and extraction. Cocoa is excluded.</p>
+        </details>
+      </section>
       <details>
         <summary>Ingredient notes</summary>
         <p>Weigh the ladyfinger biscuits before dipping them. The original batch uses 32 biscuits of 8 g each.</p>
@@ -265,10 +296,39 @@ function shotPlan(coffee, total, d) {
     <small>${count(shots / 2)} per layer (${g(total / 2)} of finished coffee).<br>${instructions}</small>`;
 }
 
+const portion = el('portion'), biscuits = el('biscuits'), strength = el('strength');
+
+function updateServings(w, coffee) {
+  const count = biscuits.value ? biscuits.valueAsNumber : w / 8;
+  const size = portion.valueAsNumber;
+  const servings = count / size;
+  const yieldText = el('yield'), caffeine = el('caffeine');
+  biscuits.placeholder = weight.validity.valid ? fmt(w / 8) : '';
+  caffeine.textContent = '';
+  if (!weight.validity.valid || !biscuits.validity.valid || !portion.validity.valid) {
+    yieldText.textContent = !weight.validity.valid ? 'Enter a valid biscuit weight.'
+      : 'Use whole or half biscuits, at least ½ for each count.';
+    return;
+  }
+  const unit = n => fmt(n) + (n === 1 ? ' biscuit' : ' biscuits');
+  const quantity = servings < .01 ? '<0.01' : fmt(Number(servings.toFixed(2)));
+  yieldText.textContent = (biscuits.value ? '' : '≈ ') + unit(count) + ' total · ' +
+    quantity + (servings === 1 ? ' serving' : ' servings') + ' at ' + unit(size) + ' each';
+  if (!strength.validity.valid) {
+    caffeine.textContent = 'Enter a caffeine amount of 0 mg or more.';
+    return;
+  }
+  const batch = coffee * strength.valueAsNumber / 18;
+  const mg = n => (n > 0 && n < 1 ? '<1' : fmt(Math.round(n))) + ' mg';
+  caffeine.textContent = 'Estimated caffeine from coffee: ' + mg(batch / servings) +
+    ' per serving · ' + mg(batch) + ' per batch';
+}
+
 function update() {
   const w = weight.valueAsNumber, d = dose.valueAsNumber;
   const valid = weight.validity.valid;
   const coffee = w * .5625, total = w * 1.875, yolks = Math.ceil(w / 32);
+  updateServings(w, coffee);
   const drops = Math.ceil(w * .0375 - .5);
   const salt = drops + ' drop' + (drops === 1 ? '' : 's');
   const values = [g(w), g(w * 2.5), fmt(yolks), g(w / 2), g(coffee), salt, 'To finish'];
@@ -307,9 +367,9 @@ el('remove-dose').onclick = () => {
   setDoseVisible(false);
   el('add-dose').focus();
 };
-for (const field of [weight, dose]) field.oninput = update;
+for (const field of [weight, dose, portion, biscuits, strength]) field.oninput = update;
 el('reset').onclick = () => {
-  weight.value = weight.defaultValue;
+  for (const field of [weight, portion, biscuits, strength]) field.value = field.defaultValue;
   document.querySelectorAll('.item input').forEach(input => input.checked = false);
   setDoseVisible(false);
 };
