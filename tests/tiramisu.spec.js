@@ -64,3 +64,27 @@ test('recover from invalid inputs and remove a fractional espresso dose', async 
   await expect(result).toContainText('292.5 g per layer');
   await expect(start).toBeEnabled();
 });
+
+test('estimate servings across both layers and scale caffeine by grounds used', async ({ page }) => {
+  await page.goto('/tiramisu');
+  const yieldText = page.locator('#yield');
+  const caffeine = page.locator('#caffeine');
+  await expect(yieldText).toContainText('39 biscuits total · 13 servings');
+  await expect(caffeine).toContainText('95 mg per serving · 1,229 mg per batch');
+  await page.locator('#weight').fill('256');
+  await page.locator('#portion').fill('4');
+  await expect(yieldText).toContainText('32 biscuits total · 8 servings');
+  await expect(caffeine).toContainText('126 mg per serving · 1,008 mg per batch');
+  await page.getByText('Adjust biscuit count & caffeine').click();
+  await page.locator('#biscuits').fill('24');
+  await page.locator('#strength').fill('90');
+  await expect(caffeine).toContainText('120 mg per serving · 720 mg per batch');
+  await page.getByRole('button', { name: 'Add espresso dose' }).click();
+  await page.locator('#dose').fill('20');
+  await expect(caffeine).toContainText('120 mg per serving · 720 mg per batch');
+  await page.locator('#portion').fill('0');
+  await expect(caffeine).toBeEmpty();
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(yieldText).toContainText('39 biscuits total · 13 servings');
+  await expect(caffeine).toContainText('95 mg per serving');
+});
